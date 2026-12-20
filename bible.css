@@ -23,13 +23,16 @@ footer.border-t{border-top-color:transparent}
 .border:not(.border-white):not(.border-white\/15):not(.border-white\/20):not(.border-terracotta):not(.border-header):not(.border-current):not(.border-ink):not(.border-transparent):not(.border-amber-300\/50):not([class*="border-terracotta"]):not([class*="border-amber"]){border-color:var(--soft-line)}
 
 /* Bijbel-logo links in de header: iets meer naar rechts (telefoon en beeldscherm) */
-.bible-logo-left{left:max(.75rem,env(safe-area-inset-left))}
-.bible-logo-img{height:22px;width:auto;max-width:none}
-.bible-logo-spacer{height:22px;width:133px}
+.bible-logo-left{left:max(.75rem,env(safe-area-inset-left));flex:0 0 auto!important;width:max-content!important;min-width:max-content!important;max-width:none!important;padding-right:6px!important;overflow:visible!important;clip-path:none!important}
+.bible-logo-img{height:22px;width:auto;max-width:none;box-sizing:content-box!important;padding-right:8px!important;flex:none!important}
+.bible-logo-spacer{height:22px;width:147px}
 @media (min-width:640px){
   .bible-logo-img{height:28px}
-  .bible-logo-spacer{height:28px;width:169px}
+  .bible-logo-spacer{height:28px;width:183px}
 }
+/* In witte modus is het volledige door de gebruiker aangeleverde transparante woordmerk de bron. */
+html.onk-white-mode #root img.bible-logo-img[src*="bijbel-online-blauw-volledig"]{width:168px!important;height:auto!important;max-width:none!important;box-sizing:content-box!important;padding:0!important;object-fit:contain!important}
+html.onk-white-mode #root .bible-logo-spacer{width:180px!important}
 .bible-hdr-pad{padding-left:calc(4.75rem + env(safe-area-inset-left))!important}
 @media (min-width:640px){
   .bible-hdr-pad{padding-left:calc(10rem + env(safe-area-inset-left))!important}
@@ -2578,8 +2581,12 @@ html.onk-lees-pijlen.onk-scrolling .onk-ftel{opacity:0;transform:translateY(160p
 .onk-srch-ov.out{transform:translateY(32px);opacity:0;pointer-events:none}
 .onk-srch-ov iframe{width:100%;height:100%;border:0;display:block;background:transparent;opacity:0;transition:opacity .2s ease}
 .onk-srch-ov.ready iframe{opacity:1}
-html.onk-has-side:not(.onk-side-right) .onk-srch-ov{left:var(--onk-sbw,232px)}
-html.onk-has-side.onk-side-right .onk-srch-ov{right:var(--onk-sbw,232px)}
+/* De app-zijbalk ligt vóór deze zoeklaag (hogere z-index). Laat de overlay
+   daarom bij de viewportrand beginnen; de zijbalk bedekt zelf haar eigen strook.
+   Een zijbalk-offset hier wordt dubbel toegepast in vensters die al naast de rail
+   zijn verschoven, vooral bij halfschermbreedtes. */
+html.onk-has-side .onk-srch-ov{left:0!important;right:0!important}
+html.onk-srch-open nav.onk-tabbar{z-index:40!important}
 
 /*onk-focusknop-weg-telefoon*/
 /* De ronde focusknop (4 hoeken) is weg op telefoon en tablet: de onderbalk schuift nu bij het scrollen vanzelf weg. De focusfunctie zelf (html.onk-focus-tel, code in bible.js) blijft bestaan; alleen de knop wordt niet meer getoond. */
@@ -4233,6 +4240,16 @@ html.onk-white-mode #root .fixed.inset-0>.relative.flex>div.relative.z-10:nth-of
 /* De statusbalk volgt dezelfde twee kleurstanden als de kop, ook in de direct geladen app-stijlen. */
 html.onk-white-mode:not(.onk-focus-tel):not(.onk-focus){--onk-sb:#fff;--onk-kop-verloop:#fff}
 @media (display-mode:standalone) and (pointer:coarse){html.onk-white-mode:not(.onk-focus-tel):not(.onk-focus)::before{background:#fff!important;background-image:none!important}}
+
+/* iOS zoomt de hele pagina in bij focus op invoervelden kleiner dan 16px.
+   Houd het zoekveld op telefoon groot genoeg om de viewport op schaal te laten. */
+@media (max-width:767px){
+  html #root .onk-search-inline-bar input[type="search"],
+  html #root .onk-hs input[type="search"]{font-size:16px!important;color:#1d2b33!important;caret-color:#1d2b33!important}
+  html #root .onk-search-inline-bar input[type="search"]::placeholder,
+  html #root .onk-hs input[type="search"]::placeholder{color:#667780!important;opacity:1!important}
+  html #root .onk-search-inline-bar>div>svg{color:#29546c!important;stroke:#29546c!important}
+}
 @media (max-width:767px){html.onk-white-mode:not(.onk-focus-tel):not(.onk-focus) div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{background:#fff!important;background-color:#fff!important;background-image:none!important}}
 
 /*onk-site-achtergrond-foto2*/
@@ -4246,3 +4263,10 @@ html.onk-white-mode:not(#a):not(#b):not(#c) .bg-paper,html.onk-white-mode:not(#a
 /*onk-site-achtergrond-foto2-definitief*/
 /* De canvas achter header en kaarten gebruikt op home, Gemeenschap en leespagina's exact de referentietint. */
 html.onk-white-mode:not(#a):not(#b):not(#c),html.onk-white-mode:not(#a):not(#b):not(#c) body,html.onk-white-mode:not(#a):not(#b):not(#c) #root{background-color:#f5f5f7!important;background-image:none!important}
+/* onk-home-books-desktop-layout: style the visible desktop chooser (.onk-bk-desk); .onk-books is the separate hidden mobile chooser. */
+@media (min-width:1024px){
+  html.onk-home .onk-bk-desk ul{column-gap:18px!important}
+  html.onk-home .onk-bk-desk li{margin:0 0 8px!important;break-inside:avoid}
+  html.onk-home .onk-bk-desk li button{display:flex!important;align-items:center;min-height:56px;padding:14px 18px!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:16px!important;background:#29546C!important;color:#fff!important;box-shadow:0 2px 6px rgba(20,40,52,.12)!important;font-size:16px!important;line-height:1.25!important}
+  html.onk-home .onk-bk-desk li button:hover,html.onk-home .onk-bk-desk li button:focus-visible{background:#1f4257!important;border-color:#1f4257!important}
+}

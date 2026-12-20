@@ -49,7 +49,7 @@ module.exports = async (req, res) => {
   const melding = body && body.title ? { title: String(body.title).slice(0, 120), body: String(body.body || '').slice(0, 140), url: String(body.url || '/'), kind: String(body.kind || '') } : null;
   if (!/^[0-9a-f-]{36}$/i.test(ontvanger || '')) { res.statusCode = 400; return res.end('ongeldig'); }
 
-  const r = await rpc('bible_push_endpoints', { uid: ontvanger, sec: process.env.PUSH_SECRET });
+  const r = await rpc('bible_push_endpoints', { uid: ontvanger, sec: process.env.PUSH_SECRET, kind: melding ? melding.kind : null });
   if (!r.ok) {
     res.statusCode = 500;
     res.setHeader('Content-Type', 'application/json');

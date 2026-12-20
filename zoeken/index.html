@@ -22,6 +22,9 @@ form.zoek{flex:1;display:flex;align-items:center;gap:10px;height:46px;background
 form.zoek:focus-within{border-color:transparent;box-shadow:none}
 form.zoek input{flex:1;border:0;background:transparent;font:inherit;font-size:16px;color:var(--ink);outline:none;min-width:0}
 form.zoek input:focus{outline:none}
+/* De zoekbalk moet ook op de witte koprand zichtbaar blijven, op pc en telefoon. */
+form.zoek{border:1.5px solid #c4d0d7;background:#fff;box-shadow:0 1px 3px rgba(29,43,51,.06)}
+form.zoek:focus-within{border-color:#29546c;box-shadow:0 0 0 3px rgba(41,84,108,.12)}
 .ver{height:40px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.45);display:flex;align-items:center;font-size:14px;font-weight:600;color:#fff;background:transparent;flex:none}
 button.ver{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .vwrap{position:relative;flex:none}
@@ -150,6 +153,11 @@ button.boek{border:0;cursor:pointer;font-family:inherit}.boek.on{background:var(
 .ond .n{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .embed header{display:none}
 .embed form.zoek{display:none}
+/* In de app loopt de zoeklaag ook achter de zijrail door. De inhoud begint
+   daarom pas aan de gemeten rand van die rail, onafhankelijk van vensterbreedte. */
+html.inapp .top{max-width:none;margin:0;padding-left:calc(var(--app-rail-width,0px) + 12px);padding-right:calc(var(--app-rail-width,0px) + 24px)}
+html.inapp.onk-side-right .top{padding-left:12px;padding-right:calc(var(--app-rail-width,0px) + 24px)}
+@media (max-width:640px){html.inapp .top,html.inapp.onk-side-right .top{padding-left:12px;padding-right:12px}}
 form.zoek{position:relative}
 .zp{position:absolute;left:0;right:0;top:calc(100% + 8px);background:#fff;border-radius:22px;padding:14px;box-shadow:0 12px 40px rgba(29,43,51,.14);z-index:60;display:flex;flex-direction:column;text-align:left}
 .zp[hidden]{display:none}
@@ -163,7 +171,7 @@ form.zoek{position:relative}
 .embed .wrap{padding:6px 4px 0}
 .embed body,.embed html{background:#f4f6f7}
 input[type="search"]::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;flex:none;width:20px;height:20px;margin-left:8px;cursor:pointer;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%236b7a83'/%3E%3Cpath d='M6.5 6.5l7 7M13.5 6.5l-7 7' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/20px no-repeat}
-@media (max-width:640px){form.zoek{min-width:0;flex:1 1 0}.top{box-sizing:border-box;min-height:calc(76.5px + env(safe-area-inset-top,0px));padding:calc(21.25px + env(safe-area-inset-top,0px)) 12px 9.25px;gap:10px;align-items:flex-start}.logo{display:none}.ver{padding:0 12px;font-size:13px}.wrap{padding:16px;gap:20px;min-width:0}.wrap>*{min-width:0}.top-res{padding:18px}.hoofdstukken{grid-template-columns:1fr}}
+@media (max-width:640px){.top{box-sizing:border-box;min-height:0;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 12px;gap:10px;align-items:center;flex-wrap:wrap}.logo{display:block;order:0;margin-left:0}.logo img{height:25px}.vwrap{order:1;margin-left:auto}.ver{padding:0 12px;font-size:13px}form.zoek{order:2;min-width:0;flex:1 0 100%;width:100%;height:44px}.wrap{padding:16px;gap:20px;min-width:0}.wrap>*{min-width:0}.top-res{padding:18px}.hoofdstukken{grid-template-columns:1fr}}
 
 /* Boekrijen (zoekresultaat en boekenlijst): groter en duidelijker, als witte kaart met leesbare aantallen */
 .ond[data-bk]{background:#fff;border:1px solid #e3e8eb;padding:18px 20px;margin-bottom:8px;border-radius:14px;align-items:center}
@@ -255,18 +263,18 @@ html.onk-vraag-modus #samenvat,html.onk-vraag-modus #boekenBlok,html.onk-vraag-m
 html.onk-white-mode{--paper:#f5f5f7;--paper-deep:#eef2f4;--onk-kop-verloop:#fff;color-scheme:light}
 html.onk-white-mode,html.onk-white-mode body{background:#f5f5f7!important}
 html.onk-white-mode header{background:#fff!important;background-image:none!important;border-bottom:1px solid #dbe2e6!important}
-html.onk-white-mode .logo img{content:url('/img/brand/bijbel-online-blauw.webp')}
+html.onk-white-mode .logo img{content:url('/img/brand/bijbel-online-logo-gemini.webp')}
 html.onk-white-mode .ver{background:#fff!important;color:#29546c!important;border-color:#dbe2e6!important}
 html.onk-white-mode .tab.on,html.onk-white-mode .sorteer button.on{background:#fff!important;color:#29546c!important;border:1px solid #dbe2e6!important;box-shadow:none!important}
 html.onk-white-mode .tabs{background:#eef2f4!important}
 @media (display-mode:standalone) and (pointer:coarse){html.onk-white-mode::before{background:#fff!important;background-image:none!important}}
 </style>
-<link rel="stylesheet" href="/onk-tabs.css?v=20261220whitebg2">
+<link rel="stylesheet" href="/onk-tabs.css?v=20261218d">
 <link rel="icon" type="image/png" sizes="512x512" href="/icon.png?v=bijbel6"><link rel="shortcut icon" type="image/png" href="/icon.png?v=bijbel6"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=bijbel6"></head>
 <body>
 <header>
   <div class="top">
-    <a class="logo" href="/"><img src="/img/brand/bijbel-online-logo.webp" alt="Bijbel Online"></a>
+    <a class="logo" href="/"><img src="/img/brand/bijbel-online-logo-gemini-wit.webp" alt="Bijbel Online"></a>
     <form class="zoek" id="zoekform" role="search">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6b7a83" stroke-width="2" stroke-linecap="round" style="flex:none"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
       <input id="q" type="search" placeholder="Zoek in de Bijbel…" autocomplete="off" aria-label="Zoek in de Bijbel">    </form>
@@ -415,33 +423,45 @@ html.onk-white-mode .tabs{background:#eef2f4!important}
   // Volledige boektitels uit de vertalingen plus zoekinvoer voor het boek Efeziërs.
   var BOEK_INVOER_ALIAS={EPH:['efeze','efezie','ephesie','ephesje','ephesus','ephesiers','ephesieers']};
   function boekNamen(bi){var b=DATA[bi],eng=EN_ALIAS[b.code]||[],n=[norm(b.name)];if(NLNAME[bi])n.push(norm(NLNAME[bi]));if(eng.length)n.push(norm(eng[0]));(BOEK_INVOER_ALIAS[b.code]||[]).forEach(function(a){n.push(norm(a));});return n.filter(function(x,i,a){return x&&a.indexOf(x)===i;});}
-  function vc(t){return t.replace(/th/g,'t').replace(/([aeiou])\1+/g,'$1');}
+  function vc(t){return t.replace(/th/g,'t').replace(/ph/g,'f').replace(/k/g,'c').replace(/([aeiou])\1+/g,'$1');}
+  function afstand(a,b){if(Math.abs(a.length-b.length)>3)return 99;var p=Array.from({length:b.length+1},function(_,i){return i;}),c=[];for(var i=1;i<=a.length;i++){c=[i];for(var j=1;j<=b.length;j++)c[j]=Math.min(c[j-1]+1,p[j]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[b.length];}
+  function boekNaamBij(q,n){if(n===q||n.indexOf(q)===0)return true;var qn=q.replace(/^(\d)\s*/,''),nn=n.replace(/^(\d)\s*/,''),qd=/^(\d)/.exec(q),nd=/^(\d)/.exec(n);if((qd||nd)&&(!qd||!nd||qd[1]!==nd[1]))return false;if(qn.length<5)return false;return afstand(vc(qn),vc(nn))<=Math.min(3,Math.max(1,Math.floor(nn.length/5)));}
   function zn(n,q){return /^\d/.test(q)?n:n.replace(/^\d /,'');} /* hebreen = hebreeen: dubbele klinkers tellen als een */
   function boekIndex(naam){
     var q=norm(naam); if(!q)return -1;
     var exact=-1,pref=[];
-    DATA.forEach(function(b,bi){boekNamen(bi).forEach(function(n){if(n===q||(q.length>=3&&vc(n)===vc(q)))exact=bi;else if(q.length>=3&&(n.indexOf(q)===0||vc(n).indexOf(vc(q))===0)&&pref.indexOf(bi)<0)pref.push(bi);});});
+    DATA.forEach(function(b,bi){boekNamen(bi).forEach(function(n){if(n===q||(q.length>=3&&vc(n)===vc(q)))exact=bi;else if(q.length>=3&&(boekNaamBij(q,n)||vc(n).indexOf(vc(q))===0)&&pref.indexOf(bi)<0)pref.push(bi);});});
     if(exact>=0)return exact;
     return pref.length===1?pref[0]:-1;
   }
   // "john 3:16", "Johannes 3 vers 16", "1 cor 13", "ps 23.1" -> {bi,ci,vi}
   function parseRef(q){
-    var n=norm(q).replace(/\b(vers|verse|vs|v|hoofdstuk|hfst|chapter|ch)\b/g,' ').replace(/\s+/g,' ').trim();
-    var m=/^((?:[123]|i{1,3}) ?[a-z]+(?: [a-z]+)*|[a-z]+(?: [a-z]+)*) (\d+)(?: (\d+))?$/.exec(n);
+    /* Parseer verwijzingen vóór norm() de scheidingstekens : en - verwijdert. */
+    var n=String(q).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+    n=n.replace(/\b(vers|verse|vs|v|hoofdstuk|hfst|chapter|ch)\b/g,' ').replace(/[.,;!?()\[\]"'“”‘’–—]/g,' ').replace(/\s+/g,' ').trim();
+    var m=/^((?:[123]|i{1,3}) ?[a-z]+(?: [a-z]+)*|[a-z]+(?: [a-z]+)*) (\d+)(?::(\d+)(?:-(\d+))?| (\d+)(?:-(\d+))?)?$/.exec(n);
     if(!m)return null;
-    var bi=boekIndex(m[1]); if(bi<0)return null;
-    var ci=+m[2],vi=m[3]?+m[3]:0,b=DATA[bi];
-    if(ci<1||ci>b.chapters.length)return null;
-    if(vi&&vi>b.chapters[ci-1].v.length)vi=0;
-    return {bi:bi,ci:ci,vi:vi};
+    var bi=boekIndex(m[1]); if(bi<0)return {invalid:true};
+    var ci=+m[2],vi=+(m[3]||m[5]||0),ve=+(m[4]||m[6]||vi),b=DATA[bi];
+    if(ci<1||ci>b.chapters.length)return {invalid:true,bi:bi,ci:ci,vi:vi};
+    if(vi&&(vi<1||ve<vi||ve>b.chapters[ci-1].v.length))return {invalid:true,bi:bi,ci:ci,vi:vi};
+    return {bi:bi,ci:ci,vi:vi,ve:ve};
   }
   function boekenVoor(q){
     var qn=norm(q); if(!qn)return [];
     var out=[];
     DATA.forEach(function(b,bi){
-      if(boekNamen(bi).some(function(n){n=zn(n,qn);return n.indexOf(qn)===0||vc(n).indexOf(vc(qn))===0;}))out.push(bi);
+      if(boekNamen(bi).some(function(n){n=zn(n,qn);return n.indexOf(qn)===0||vc(n).indexOf(vc(qn))===0||boekNaamBij(qn,n);}))out.push(bi);
     });
     return out;
+  }
+  /* Gebruik dezelfde boekgerichte afhandeling als het suggestievenster: genummerde prefixes,
+     volledige namen en kleine tikfouten zijn boekzoekopdrachten, geen tekst- of titelzoekopdrachten. */
+  function boekZoekopdracht(q){
+    var n=norm(q);if(!n)return false;
+    if(/^\d\s+[a-z]+$/.test(n))return boekenVoor(n).length>0;
+    if(n.length<4)return false;
+    return DATA.some(function(b,bi){return boekNamen(bi).some(function(a){return boekNaamBij(n,a);});});
   }
 
   var VERSEN_TOON='sv';
@@ -460,6 +480,7 @@ html.onk-white-mode .tabs{background:#eef2f4!important}
   }
   function renderTitels(q){
     var el=document.getElementById('titelBlok'); if(!el)return;
+    if(boekZoekopdracht(q)){el.innerHTML='';return;}
     var tt=titelTreffers(q).slice(0,12);
     if(!tt.length){el.innerHTML='';return;}
     el.innerHTML='<div class="versrij"><p class="kop met-ico"><span class="ico ico-donker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>'+T('Hoofdstukken','Chapters')+'</p></div><div class="ondlijst">'+
@@ -617,20 +638,31 @@ html.onk-white-mode .tabs{background:#eef2f4!important}
       return;
     }
     var rf=parseRef(q);
+    if(rf&&rf.invalid){sam.innerHTML=T('Geen geldige verwijzing: ','Invalid Bible reference: ')+'<b>'+esc(q)+'</b>';filt.innerHTML='';bk.innerHTML='';topBlok.innerHTML='';lijstEl.innerHTML='';document.getElementById('versRij').hidden=true;meer.hidden=true;leeg.hidden=true;return;}
     if(rf){
       var rb=DATA[rf.bi],rtitel=(TITELS&&TITELS[rb.code]&&TITELS[rb.code][rf.ci-1])||'';
-      var rv=rf.vi?VERSEN.filter(function(v){return v.bi===rf.bi&&v.ci===rf.ci&&v.vi===rf.vi;})[0]:null;
+      var rv=rf.vi?VERSEN.filter(function(v){return v.bi===rf.bi&&v.ci===rf.ci&&v.vi>=rf.vi&&v.vi<=rf.ve;}):[];
       sam.innerHTML=T('Gevonden: ','Found: ')+'<b>'+esc(rb.name)+' '+rf.ci+(rf.vi?':'+rf.vi:'')+'</b>';
       filt.innerHTML='';leeg.hidden=true;bk.innerHTML='';meer.hidden=true;lijstEl.innerHTML='';document.getElementById('versRij').hidden=true;
       var rh='<p class="kop met-ico">'+ikoon('top')+T('Top resultaat','Top result')+'</p>';
-      if(rv)rh+='<a class="top-res" href="'+vHref(rv)+'"><div class="ref">'+esc(rv.ref)+'</div><div class="tekst">'+esc(rv.tekst)+'</div></a>';
+      if(rv.length)rv.forEach(function(v){rh+='<a class="top-res" href="'+vHref(v)+'"><div class="ref">'+esc(v.ref)+'</div><div class="tekst">'+esc(v.tekst)+'</div></a>';});
       rh+='<a class="top-res" style="margin-top:12px" href="/'+BOEKSLUG[rf.bi]+'/'+rf.ci+'/"><div class="ref">'+esc(rb.name)+' '+rf.ci+(rtitel?' – '+esc(rtitel):'')+'</div><div class="tekst">'+T('Lees het hele hoofdstuk','Read the whole chapter')+'</div></a>';
       topBlok.innerHTML=rh;
       var tb=document.getElementById('titelBlok');if(tb)tb.innerHTML='';
       return;
     }
+    if(/^[123]$/.test(norm(q))){
+      sam.innerHTML=T('Typ na het boeknummer een deel van de boeknaam.','Type part of the book name after the book number.');
+      filt.innerHTML='';bk.innerHTML='';topBlok.innerHTML='';lijstEl.innerHTML='';document.getElementById('versRij').hidden=true;meer.hidden=true;leeg.hidden=true;
+      var tbi=document.getElementById('titelBlok');if(tbi)tbi.innerHTML='';return;
+    }
     var bis=boekenVoor(q);
     bk.innerHTML=boekenBlokHtml(bis);
+    if(boekZoekopdracht(q)&&bis.length){
+      sam.innerHTML=T('Boekresultaten voor ','Book results for ')+'<b>“'+esc(q)+'”</b>';
+      filt.innerHTML='';topBlok.innerHTML=topBoekHtml(bis);lijstEl.innerHTML='';document.getElementById('versRij').hidden=true;meer.hidden=true;leeg.hidden=true;
+      var tb=document.getElementById('titelBlok');if(tb)tb.innerHTML='';return;
+    }
     if(res.tot>0)filterHtml(res);else filt.innerHTML='';
     var lijst=res.treffers.filter(function(v){return !state.boek||DATA[v.bi].name===state.boek;});
     var topV=lijst[0];
@@ -774,6 +806,7 @@ html.onk-white-mode .tabs{background:#eef2f4!important}
   function volBoek(q){var n=norm(q).trim();if(!n||!DATA)return -1;for(var i=0;i<DATA.length;i++){if(boekNamen(i).indexOf(n)>=0)return i;}return -1;}
   function zet(q){
     state.q=q;state.open=volBoek(q);state.openCh=0;state.boek='';state.ofilt='alle';state.omvang='alle';state.getoond=PER;state.ondMax=200;
+    if(DATA&&(boekZoekopdracht(q)||/^[123]$/.test(norm(q))))state.tab='bijbel';
     state.res=q.trim()?zoek(/\s$/.test(q)?q.trim():q):null;
     zetUrl();
     document.title=(q.trim()?'“'+q.trim()+'” | ':'')+T('Zoeken in de Bijbel','Search the Bible')+' | De Samenkomst';
@@ -782,6 +815,7 @@ html.onk-white-mode .tabs{background:#eef2f4!important}
 
   if(new URLSearchParams(location.search).get('inapp')==='1'){
     document.documentElement.classList.add('inapp');
+    try{var appNav=window.parent.document.querySelector('nav.onk-tabbar');if(appNav){var navRect=appNav.getBoundingClientRect(),vertical=navRect.height>navRect.width;if(vertical){document.documentElement.style.setProperty('--app-rail-width',Math.round(navRect.width)+'px');if(navRect.left>window.parent.innerWidth/2)document.documentElement.classList.add('onk-side-right');}else{document.documentElement.style.removeProperty('--app-rail-width');document.documentElement.classList.remove('onk-side-right');}}}catch(e){}
     document.head.insertAdjacentHTML('beforeend','<base target="_top"><style>html.inapp nav.onk-tabbar,html.inapp .onk-more,html.inapp .onk-more-scrim{display:none!important}</style>');
   }
   var EMBED=new URLSearchParams(location.search).get('embed')==='1';
@@ -877,7 +911,7 @@ html.onk-white-mode .tabs{background:#eef2f4!important}
   /* vergrootglas links in de balk: focus de balk */
   var ic=f.querySelector('svg');if(ic){ic.style.cursor='text';ic.addEventListener('click',function(){q.focus();});}
 }catch(err){}})();</script>
-<script src="/onk-tabs.js?v=20261220whitebg2"></script>
+<script src="/onk-tabs.js?v=20261218d"></script>
 <script id="onk-vraag-lader">(function(){var s=document.createElement('script');s.src='/vragen/vragen.js?v=q20261217j';document.body.appendChild(s);})();</script>
 </body>
 </html>
