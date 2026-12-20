@@ -4241,6 +4241,13 @@ html.onk-white-mode #root .fixed.inset-0>.relative.flex>div.relative.z-10:nth-of
 html.onk-white-mode:not(.onk-focus-tel):not(.onk-focus){--onk-sb:#fff;--onk-kop-verloop:#fff}
 @media (display-mode:standalone) and (pointer:coarse){html.onk-white-mode:not(.onk-focus-tel):not(.onk-focus)::before{background:#fff!important;background-image:none!important}}
 
+/* Definitieve witte statusbalk voor Safari en de beginscherm-app.
+   De safe-area strook en de statuskleur gebruiken dezelfde witte laag als de kop. */
+html.onk-white-mode:not(.onk-focus-tel):not(.onk-focus){--header:#fff!important;--onk-sb:#fff!important;--onk-kop-verloop:#fff!important}
+html.onk-white-mode::before{background:#fff!important;background-color:#fff!important;background-image:none!important}
+html.onk-white-mode div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{background:#fff!important;background-color:#fff!important;background-image:none!important}
+@media (display-mode:standalone) and (pointer:coarse){html.onk-white-mode:not(.onk-focus-tel):not(.onk-focus)::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);z-index:2147483000;pointer-events:none;background:#fff!important;background-color:#fff!important;background-image:none!important}}
+
 /* iOS zoomt de hele pagina in bij focus op invoervelden kleiner dan 16px.
    Houd het zoekveld op telefoon groot genoeg om de viewport op schaal te laten. */
 @media (max-width:767px){
