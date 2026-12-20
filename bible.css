@@ -4227,3 +4227,22 @@ html.onk-white-mode #root .fixed.inset-0>.relative.flex>div.relative.z-10:nth-of
 #root button.onk-streak-btn{min-width:44px!important}
 #root button.onk-bel>svg{width:20px!important;height:20px!important}
 #root button.onk-streak-btn>svg{width:20px!important;height:20px!important}
+
+
+/*onk-statusbalk-witte-modus-direct*/
+/* De statusbalk volgt dezelfde twee kleurstanden als de kop, ook in de direct geladen app-stijlen. */
+html.onk-white-mode:not(.onk-focus-tel):not(.onk-focus){--onk-sb:#fff;--onk-kop-verloop:#fff}
+@media (display-mode:standalone) and (pointer:coarse){html.onk-white-mode:not(.onk-focus-tel):not(.onk-focus)::before{background:#fff!important;background-image:none!important}}
+@media (max-width:767px){html.onk-white-mode:not(.onk-focus-tel):not(.onk-focus) div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{background:#fff!important;background-color:#fff!important;background-image:none!important}}
+
+/*onk-site-achtergrond-foto2*/
+/* De pagina-achtergrond volgt de lichte grijstint uit referentiebeeld 2; de header en witte kaarten blijven eigen vlakken. */
+:root{--paper:#f5f5f7;--onk-page-bg:#f5f5f7}
+html,body{background-color:#f5f5f7!important}
+#root{background-color:#f5f5f7!important}
+.bg-paper,#root [class*="bg-paper"]{background-color:#f5f5f7!important;background-image:none!important}
+html.onk-white-mode:not(#a):not(#b):not(#c) .bg-paper,html.onk-white-mode:not(#a):not(#b):not(#c) #root [class*="bg-paper"]{background-color:#f5f5f7!important;background-image:none!important}
+
+/*onk-site-achtergrond-foto2-definitief*/
+/* De canvas achter header en kaarten gebruikt op home, Gemeenschap en leespagina's exact de referentietint. */
+html.onk-white-mode:not(#a):not(#b):not(#c),html.onk-white-mode:not(#a):not(#b):not(#c) body,html.onk-white-mode:not(#a):not(#b):not(#c) #root{background-color:#f5f5f7!important;background-image:none!important}
