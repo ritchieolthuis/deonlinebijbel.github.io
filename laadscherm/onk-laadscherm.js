@@ -110,7 +110,7 @@ R.show=t==="navigate"&&first&&!same&&!sso&&!/[?#&](code|access_token|error)=/.te
   }
   function setFrame(key){
     if(!o||frame) return; if(!F[key]) key="wit";
-    o.style.background=(key==="wit")?"#29546C":BG[key]; frame=document.createElement("iframe"); frame.src=dir+F[key]+"-animatie.html?v=20261128c"; frame.title=key; frame.setAttribute("aria-hidden","true");
+    o.style.background=(key==="wit")?"#29546C":BG[key]; frame=document.createElement("iframe"); frame.src=dir+F[key]+"-animatie.html?v=20261221a"; frame.title=key; frame.setAttribute("aria-hidden","true");
     frame.style.cssText="position:absolute;top:0;left:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .2s ease";
     /* Het scherm staat eerst effen wit (zelfde kleur als het nieuwe scherm) en komt zacht in beeld zodra het klaar is: geen icoon-tussenstap, geen flits. */
     frame.onload=function(){frame.__ok=1;
@@ -122,7 +122,7 @@ R.show=t==="navigate"&&first&&!same&&!sso&&!/[?#&](code|access_token|error)=/.te
     };
     o.appendChild(frame);
     /* iPhone: de hoogte van het scherm klopt de eerste seconden soms niet (onderkant wit of blauw). Hoogte en breedte van het scherm en de animatie daarom steeds opnieuw vastzetten. */
-    function fit(){try{if(!o||!frame)return;if(navigator.standalone!==true){o.style.height="";frame.style.height="100%";frame.style.width="100%";return}var r=o.getBoundingClientRect(),vv=window.visualViewport,h=Math.max(r.height,innerHeight,document.documentElement.clientHeight,vv?vv.height:0,screen.height),w=Math.max(r.width,innerWidth,document.documentElement.clientWidth);o.style.height=h+"px";frame.style.height=h+"px";frame.style.width=w+"px"}catch(e){}}
+    function fit(){try{if(!o||!frame)return;if(navigator.standalone!==true){o.style.height="";frame.style.height="100%";frame.style.width="100%";return}var vv=window.visualViewport,vh=(vv&&vv.height)||innerHeight||document.documentElement.clientHeight,w=Math.max(innerWidth,document.documentElement.clientWidth,vv?vv.width:0),sh=Math.max(vh,screen.height);o.style.height=sh+"px";frame.style.height=vh+"px";frame.style.width=w+"px"}catch(e){}}
     fit();[60,250,700,1500,3000,6000].forEach(function(ms){setTimeout(fit,ms)});var fitIv=setInterval(function(){if(closed||!o){clearInterval(fitIv);return}fit()},400);
     addEventListener("resize",fit);addEventListener("orientationchange",function(){setTimeout(fit,200)});addEventListener("pageshow",fit);if(window.visualViewport)window.visualViewport.addEventListener("resize",fit);
     /* Komt het seizoensbestand niet binnen (slechte of wegvallende verbinding), dan na 4 s het witte scherm. */
