@@ -269,7 +269,7 @@ html.onk-white-mode .tab.on,html.onk-white-mode .sorteer button.on{background:#f
 html.onk-white-mode .tabs{background:#eef2f4!important}
 @media (display-mode:standalone) and (pointer:coarse){html.onk-white-mode::before{background:#fff!important;background-image:none!important}}
 </style>
-<link rel="stylesheet" href="/onk-tabs.css?v=20261222d">
+<link rel="stylesheet" href="/onk-tabs.css?v=20261222e">
 <link rel="icon" type="image/png" sizes="512x512" href="/icon.png?v=bijbel6"><link rel="shortcut icon" type="image/png" href="/icon.png?v=bijbel6"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=bijbel6"></head>
 <body>
 <header>
@@ -379,7 +379,7 @@ html.onk-white-mode .tabs{background:#eef2f4!important}
   function zaligGered(toks){for(var j=0;j<toks.length;j++){if(/^zaligm|^zaligg/.test(toks[j]))return true;if(toks[j]==='zalig'&&/ (word|wordt|worden|werd|werden|geworden|maken|maakt|gemaakt) /.test(' '+toks.slice(Math.max(0,j-3),j+4).join(' ')+' '))return true;}return false;}
 
   var VERNAAM={sv:'SV',hsv:'HSV',nbg51:'NBG51',kjv:'KJV'};
-  function vtok(v,ver){v.tk=v.tk||{};if(!v.tk[ver]){var n=norm((v.tx&&v.tx[ver])||'');v.tk[ver]=n?n.split(' '):[];}return v.tk[ver];}
+  function vtok(v,ver){v.tk=v.tk||{};if(!v.tk[ver]){var n=norm(((v.tx&&v.tx[ver])||'').replace(/\[[^\]]*\]|\([^)]*\)/g,' '));v.tk[ver]=n?n.split(' '):[];}return v.tk[ver];}
   function zoek(q){
     if(BOUWV)BOUWV();
     var qn=norm(q); if(!qn)return {treffers:[],per:[],tot:0,w:[],laatstePrefix:false};
@@ -934,7 +934,7 @@ html.onk-white-mode .tabs{background:#eef2f4!important}
   /* vergrootglas links in de balk: focus de balk */
   var ic=f.querySelector('svg');if(ic){ic.style.cursor='text';ic.addEventListener('click',function(){q.focus();});}
 }catch(err){}})();</script>
-<script src="/onk-tabs.js?v=20261222d"></script>
+<script src="/onk-tabs.js?v=20261222e"></script>
 <script id="onk-vraag-lader">(function(){var s=document.createElement('script');s.src='/vragen/vragen.js?v=q20261222a';document.body.appendChild(s);})();</script>
 </body>
 </html>

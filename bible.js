@@ -2718,7 +2718,7 @@ try{const _onkPgFriends=OnkPgFriends;OnkPgFriends=async function(){const list=aw
   function suggesties(raw,corpus){
     var heeftSpatie=/\s$/.test(raw);
     var q=norm(raw);
-    if(!q||!corpus)return [];
+    if(!q||!corpus||/^\d+$/.test(q))return [];
     var w=q.split(' ');
     var teller={};
     var re;
@@ -2738,7 +2738,7 @@ try{const _onkPgFriends=OnkPgFriends;OnkPgFriends=async function(){const list=aw
         var m2;while((m2=re.exec(corpus))!==null){var s2=(vast?vast+' ':'')+m2[1];teller[s2]=(teller[s2]||0)+1;}
       }
     }
-    return Object.keys(teller).sort(function(a,b){return teller[b]-teller[a];}).filter(function(x){return x!==q;}).slice(0,6);
+    return Object.keys(teller).sort(function(a,b){return teller[b]-teller[a];}).filter(function(x){return x!==q&&/[a-zà-ÿ]/i.test(x)&&!/\d/.test(x);}).slice(0,6);
   }
   function ico(){return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>';}
   function html(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
@@ -2801,7 +2801,7 @@ try{const _onkPgFriends=OnkPgFriends;OnkPgFriends=async function(){const list=aw
     var q=nm(raw);if(!q)return [];
     var w=q.split(' '),n=w.length,wv=w.map(alt),pre=!/\s$/.test(raw);
     var eerst=R.eerst||'sv',VOLG=[eerst].concat(['sv','kjv','nbg51','hsv'].filter(function(x){return x!==eerst;}));
-    function tokOf(v,ver){if(!v.tk[ver]){var m=nm(v.tx[ver]||'');v.tk[ver]=m?m.split(' '):[];}return v.tk[ver];}
+    function tokOf(v,ver){if(!v.tk[ver]){var m=nm(verwijsvrij(v.tx[ver]||''));v.tk[ver]=m?m.split(' '):[];}return v.tk[ver];}
     function past(k){
       for(var j=0;j<n;j++){var vs=wv[j],lp=pre&&j===n-1,g=false;for(var t=0;t<k.length&&!g;t++)g=woordPast(k[t],vs,lp);if(!g)return null;}
       for(var s2=0;s2+n<=k.length;s2++){var all=true;for(var j2=0;j2<n&&all;j2++)all=woordPast(k[s2+j2],wv[j2],pre&&j2===n-1);if(all)return {frase:true};}
@@ -2815,15 +2815,30 @@ try{const _onkPgFriends=OnkPgFriends;OnkPgFriends=async function(){const list=aw
       var o={bi:v.bi,ci:v.ci,vi:v.vi,t:v.tx[best.ver]||v.t,ver:best.ver};
       if(best.f)fr.push(o);else if(best.ver===eerst)rest.push(o);else rest2.push(o);
     }
-    return fr.concat(rest,rest2).slice(0,max);
-  }
+    if(fr.length||rest.length||rest2.length)return fr.concat(rest,rest2).slice(0,max);
+     /* Reserve, alleen als er niets exact is: het vers met de meeste woorden van de zin, ook bij een typfout of een halve zin. */
+     if(n<2&&q.length<6)return [];
+     var need=Math.max(2,Math.ceil(n*0.6)),sc=[];
+     function past2(tok,w){if(!w)return false;if(tok===w)return true;if(w.length>=4&&tok.indexOf(w)===0)return true;if(w.length>=5&&Math.abs(tok.length-w.length)<=2&&afstand(tok,w)<=(w.length>=7?2:1))return true;return false;}
+     for(var i3=0;i3<R.ver.length;i3++){
+       var v3=R.ver[i3],toks=tokOf(v3,eerst),hit=0;
+       for(var q3=0;q3<n;q3++){for(var t3=0;t3<toks.length;t3++){if(past2(toks[t3],wv[q3])){hit++;break;}}}
+       if(hit>=need)sc.push({v:v3,hit:hit});
+     }
+     sc.sort(function(a,b){return b.hit-a.hit;});
+     return sc.slice(0,max).map(function(x){return {bi:x.v.bi,ci:x.v.ci,vi:x.v.vi,t:x.v.tx[eerst]||x.v.t,ver:eerst};});
+   }
+  function verwijsvrij(t){return String(t).replace(/\[[^\]]*\]|\([^)]*\)/g,' ');}
   function markeer(t,raw){
     var w=nm(raw).split(' '),wv=w.map(alt),pre=!/\s$/.test(raw);
-    return String(t).replace(/[\p{L}\p{N}]+/gu,function(x){
-      var k=nm(x);if(!k)return html(x);
-      for(var i=0;i<wv.length;i++){if(woordPast(k,wv[i],pre&&i===wv.length-1))return '<mark class="onk-hl">'+html(x)+'</mark>';}
-      return html(x);
-    });
+    return String(t).split(/(\[[^\]]*\]|\([^)]*\))/).map(function(p,ix){
+      if(ix%2===1)return html(p);
+      return p.replace(/[\p{L}\p{N}]+/gu,function(x){
+        var k=nm(x);if(!k)return html(x);
+        for(var q2=0;q2<wv.length;q2++){if(woordPast(k,wv[q2],pre&&q2===wv.length-1))return '<mark class="onk-hl">'+html(x)+'</mark>';}
+        return html(x);
+      });
+    }).join('');
   }
   function zoekOnd(R,raw,max){
     var q=nm(raw);if(!q)return [];
@@ -3366,14 +3381,14 @@ function taal(){var l=(localStorage.getItem('bible-locale')||document.documentEl
       }
       /* boeken: gelijk, begint met, of een woord in de naam begint met de tekst (johannes vindt ook 1, 2 en 3 Johannes); gelijke eerst, dan begin, dan woord */
       if(window.__onkBoekKeuze&&window.__onkBoekKeuze!==q)window.__onkBoekKeuze='';
-      var exact=null,gel=[],beg=[],wrd=[];
+      var exact=null,gel=[],beg=[],wrd=[]; var qb=q.replace(/([0-9])\s*([a-z\u00e0-\u00ff])/g,'$1 $2').replace(/[\/\-.,;:_']+/g,' ').replace(/\s+/g,' ').trim();
       d.forEach(function(b){
         var rang=0;
         namen(b).forEach(function(nb){
-          if(nb===q){rang=Math.max(rang,3);}
-          else if(nb.indexOf(q)===0){rang=Math.max(rang,2);}
-          else if(q.length>=2&&(' '+nb).indexOf(' '+q)>=0){rang=Math.max(rang,1);}
-          else if(boekNaamBij(q,nb)){rang=Math.max(rang,2);}
+          if(nb===qb){rang=Math.max(rang,3);}
+          else if(nb.indexOf(qb)===0){rang=Math.max(rang,2);}
+          else if(qb.length>=2&&(' '+nb).indexOf(' '+qb)>=0){rang=Math.max(rang,1);}
+          else if(boekNaamBij(qb,nb)){rang=Math.max(rang,2);}
         });
         if(rang===3){exact=exact||b;gel.push(b);}else if(rang===2)beg.push(b);else if(rang===1)wrd.push(b);
       });

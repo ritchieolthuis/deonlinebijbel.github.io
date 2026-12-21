@@ -4283,3 +4283,7 @@ html.onk-white-mode:not(#a):not(#b):not(#c),html.onk-white-mode:not(#a):not(#b):
 /*onk-statusbalk-een-bron*/
 /* EEN bron voor de bovenstrook op de iOS-app (standalone): de klasse onk-white-mode op <html> (zet bible.js bij laden en bij wisselen). Witte modus = effen wit, geen blauwe laag. Traditioneel = het blauwe verloop van de kop, ongewijzigd. Geen andere regel mag de witte strook kleuren. */
 @media (display-mode:standalone) and (pointer:coarse){html.onk-white-mode.onk-white-mode::before{background:#fff!important;background-color:#fff!important;background-image:none!important}}
+
+/*onk-statusbalk-html-kleur*/
+/* iOS-app: de statusbalk (black-translucent) neemt de achtergrond van <html> over, niet de ::before-laag. Na het laadscherm stond daar nog de seizoenskleur (paars in de adventstijd). Daarom is <html> in de app gelijk aan de kopkleur (--onk-sb). Tijdens het laadscherm wint de inline seizoensregel (onk-lds-pre-st, hogere specificiteit), dus het scherm verandert niet. */
+@media (display-mode:standalone) and (pointer:coarse){html:not(.onk-focus-tel):not(.onk-focus){background-color:var(--onk-sb)!important}}
