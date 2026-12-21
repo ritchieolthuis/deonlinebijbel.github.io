@@ -5584,18 +5584,3 @@ window.OnkTsRuns=function(vs,base){var out=[],run=null;vs.forEach(function(v){if
   apply();window.addEventListener('storage',function(e){if(e.key&&(e.key===K||e.key.indexOf(K+'::')===0))apply()});
   setInterval(apply,500);
 })();
-
-/*onk-statusbalk-volgt-kop*/(function(){try{
-  /* De statusbalk krijgt de kleur van de kop die je op dat moment ziet (wit of blauw), niet van een instelling. */
-  function tick(){
-    var el=document.elementFromPoint(Math.round(window.innerWidth/2),6),w=false,e=el;
-    for(var i=0;i<6&&e;i++){var cs=getComputedStyle(e);if(cs.backgroundImage!=='none')break;
-      if(cs.backgroundColor!=='rgba(0, 0, 0, 0)'){var m=cs.backgroundColor.match(/[\d.]+/g);
-        if(m&&m.length>=3&&(+m[0]*0.299+ +m[1]*0.587+ +m[2]*0.114)>235)w=true;break;}
-      e=e.parentElement;}
-    var v=w?'#ffffff':'#29546C',meta=document.querySelector('meta[name="theme-color"]');
-    if(meta&&meta.getAttribute('content')!==v)meta.setAttribute('content',v);
-    document.documentElement.setAttribute('data-onk-sb',w?'wit':'blauw');
-  }
-  tick();setInterval(tick,700);window.addEventListener('resize',tick);
-}catch(e){}})();

@@ -3937,7 +3937,7 @@ html nav.onk-tabbar{bottom:calc(12px + env(safe-area-inset-bottom,0px))!importan
 @media (pointer:coarse) and (not (display-mode:standalone)){:root{--onk-gloed-top:linear-gradient(rgba(14,52,72,0),rgba(14,52,72,0))}}
 html:not(.onk-dark) .onk-page-hdr,html:not(.onk-dark) [class*="bible-hdr"],html:not(.onk-dark) div[class*="flex-nowrap"][class*="py-2.5"][class*="border-b"],html:not(.onk-dark).onk-ond-detail .fixed.inset-0>div>div.relative.z-20{background-image:var(--onk-gloed-top),var(--onk-kop-licht)!important;background-position:0 0,0 0!important;background-size:100% 100%,100% 100%!important}
 @media (max-width:767px){html:not(.onk-dark):not(:has(.onk-more-bg)):not(:has(.onk-ri-scrim)):not(:has(.fixed.inset-0[class*="bg-black"])) div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{background-image:var(--onk-gloed-top),var(--onk-kop-licht)!important}}
-@media (display-mode:standalone) and (pointer:coarse){html:not(.onk-dark):not(.onk-white-mode):not(:has(.onk-more-bg)):not(:has(.onk-ri-scrim)):not(:has(.fixed.inset-0[class*="bg-black"]))::before{background-image:var(--onk-gloed-top),var(--onk-kop-licht)!important}}
+@media (display-mode:standalone) and (pointer:coarse){html:not(.onk-dark):not(:has(.onk-more-bg)):not(:has(.onk-ri-scrim)):not(:has(.fixed.inset-0[class*="bg-black"]))::before{background-image:var(--onk-gloed-top),var(--onk-kop-licht)!important}}
 /*onk-focus-tel-statusbalk*/
 /* Focus zonder kop op telefoon (2026-12-15): ook de statusbalk is pagina-kleur; de gloedregels hierboven (strip en html::before) mogen daar niet overheen. */
 @media (max-width:767px){html:not(#a):not(#b).onk-focus-tel div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{background-image:none!important;background-color:var(--onk-top-bg,var(--paper,#f4f6f7))!important}}
@@ -4277,14 +4277,3 @@ html.onk-white-mode:not(#a):not(#b):not(#c),html.onk-white-mode:not(#a):not(#b):
   html.onk-home .onk-bk-desk li button{display:flex!important;align-items:center;min-height:56px;padding:14px 18px!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:16px!important;background:#29546C!important;color:#fff!important;box-shadow:0 2px 6px rgba(20,40,52,.12)!important;font-size:16px!important;line-height:1.25!important}
   html.onk-home .onk-bk-desk li button:hover,html.onk-home .onk-bk-desk li button:focus-visible{background:#1f4257!important;border-color:#1f4257!important}
 }
-
-/*onk-wit-schakelaar*/
-/* In de witte modus is --header wit, dus een aangezette schakelaar (bg-header) werd wit op wit. Aan = donkerblauw, zoals de traditionele modus. */
-html.onk-white-mode [role="switch"][aria-checked="true"] span[class*="bg-header"]{background:#29546C!important;border-color:#29546C!important}
-
-/*onk-statusbalk-kop-kleur*/
-@media (display-mode:standalone) and (pointer:coarse){html[data-onk-sb="wit"]::before{background:#fff!important;background-image:none!important}html[data-onk-sb="blauw"]::before{background:#29546C!important;background-image:none!important}}
-
-/*onk-statusbalk-scheiding*/
-/* Eindregel voor de bovenstrook op de iOS-app (standalone). Witte modus = effen wit, zonder blauwe verloop-laag. Traditioneel blijft het blauwe verloop van de kop (ongewijzigd). Wit geldt alleen in de witte modus. */
-@media (display-mode:standalone) and (pointer:coarse){html.onk-white-mode.onk-white-mode::before{background:#fff!important;background-color:#fff!important;background-image:none!important}}
