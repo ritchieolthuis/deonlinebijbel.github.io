@@ -122,7 +122,7 @@ R.show=t==="navigate"&&first&&!same&&!sso&&!/[?#&](code|access_token|error)=/.te
     };
     o.appendChild(frame);
     /* iPhone: de hoogte van het scherm klopt de eerste seconden soms niet (onderkant wit of blauw). Hoogte en breedte van het scherm en de animatie daarom steeds opnieuw vastzetten. */
-    function fit(){try{if(!o||!frame)return;if(navigator.standalone!==true){o.style.height="";frame.style.height="100%";frame.style.width="100%";return}var vv=window.visualViewport,vh=(vv&&vv.height)||innerHeight||document.documentElement.clientHeight,w=Math.max(innerWidth,document.documentElement.clientWidth,vv?vv.width:0),sh=Math.max(vh,screen.height);o.style.height=sh+"px";frame.style.height=vh+"px";frame.style.width=w+"px"}catch(e){}}
+    function fit(){try{if(!o||!frame)return;if(navigator.standalone!==true){o.style.height="";frame.style.height="100%";frame.style.width="100%";return}var vv=window.visualViewport,vh=(vv&&vv.height)||innerHeight||document.documentElement.clientHeight,w=Math.max(innerWidth,document.documentElement.clientWidth,vv?vv.width:0),sh=Math.max(vh,screen.height);o.style.height=sh+"px";frame.style.height=sh+"px";frame.style.width=w+"px"}catch(e){}}
     fit();[60,250,700,1500,3000,6000].forEach(function(ms){setTimeout(fit,ms)});var fitIv=setInterval(function(){if(closed||!o){clearInterval(fitIv);return}fit()},400);
     addEventListener("resize",fit);addEventListener("orientationchange",function(){setTimeout(fit,200)});addEventListener("pageshow",fit);if(window.visualViewport)window.visualViewport.addEventListener("resize",fit);
     /* Komt het seizoensbestand niet binnen (slechte of wegvallende verbinding), dan na 4 s het witte scherm. */

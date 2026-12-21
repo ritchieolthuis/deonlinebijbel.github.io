@@ -5575,7 +5575,7 @@ window.OnkTsRuns=function(vs,base){var out=[],run=null;vs.forEach(function(v){if
     var meta=document.querySelector('meta[name="theme-color"]');if(meta){var value=on?'#ffffff':'#29546C';if(meta.getAttribute('content')!==value)meta.setAttribute('content',value)}
     /* iOS homescreen app: white mode uses the native light status-bar treatment.
        Keep the traditional mode's existing translucent setting unchanged. */
-    var iosStatus=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(iosStatus){var iosStatusValue=on?'default':'black-translucent';if(iosStatus.getAttribute('content')!==iosStatusValue)iosStatus.setAttribute('content',iosStatusValue)}
+    var iosStatus=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(iosStatus){var iosStatusValue='black-translucent';if(iosStatus.getAttribute('content')!==iosStatusValue)iosStatus.setAttribute('content',iosStatusValue)}
     var buttons=Array.prototype.slice.call(document.querySelectorAll('#root button'));
     var today=buttons.find(function(b){return b.textContent.trim()==='Vandaag'||b.textContent.trim()==='Today'});
     var community=buttons.find(function(b){return b.textContent.trim()==='Gemeenschap'||b.textContent.trim()==='Community'});
