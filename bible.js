@@ -2819,10 +2819,10 @@ try{const _onkPgFriends=OnkPgFriends;OnkPgFriends=async function(){const list=aw
      /* Reserve, alleen als er niets exact is: het vers met de meeste woorden van de zin, ook bij een typfout of een halve zin. */
      if(n<2&&q.length<6)return [];
      var need=Math.max(2,Math.ceil(n*0.6)),sc=[];
-     function past2(tok,w){if(!w)return false;if(tok===w)return true;if(w.length>=4&&tok.indexOf(w)===0)return true;if(w.length>=5&&Math.abs(tok.length-w.length)<=2&&afstand(tok,w)<=(w.length>=7?2:1))return true;return false;}
+     function past2(tok,vs){for(var a=0;a<vs.length;a++){var w=vs[a];if(!w)continue;if(tok===w)return true;if(w.length>=4&&tok.indexOf(w)===0)return true;if(w.length>=5&&Math.abs(tok.length-w.length)<=2&&afstand(tok,w)<=(w.length>=7?2:1))return true;}return false;}
      for(var i3=0;i3<R.ver.length;i3++){
-       var v3=R.ver[i3],toks=tokOf(v3,eerst),hit=0;
-       for(var q3=0;q3<n;q3++){for(var t3=0;t3<toks.length;t3++){if(past2(toks[t3],wv[q3])){hit++;break;}}}
+       var v3=R.ver[i3],hit=0;
+       for(var k3=0;k3<VOLG.length;k3++){var toks=tokOf(v3,VOLG[k3]),h3=0;for(var q3=0;q3<n;q3++){for(var t3=0;t3<toks.length;t3++){if(past2(toks[t3],wv[q3])){h3++;break;}}}if(h3>hit)hit=h3;}
        if(hit>=need)sc.push({v:v3,hit:hit});
      }
      sc.sort(function(a,b){return b.hit-a.hit;});
