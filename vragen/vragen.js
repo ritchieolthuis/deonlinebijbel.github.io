@@ -2759,7 +2759,10 @@ window.addEventListener('resize',function(){all();});
 function all(){[].forEach.call(document.querySelectorAll('.onk-sugg'),decorate);}
 new MutationObserver(all).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
 document.addEventListener('mousedown',function(e){if(e.target.closest&&e.target.closest('.onk-vq,.onk-sugg [data-tab="q"]'))e.preventDefault();},true);
-document.addEventListener('input',function(e){var t=e.target;if(t&&t.matches&&t.matches(BALK)&&!t.value.trim())manual=null;},true);
+/* Een tap op een gewone suggestie, een verwijzing of een boek zet de keuze terug naar automatisch (niet naar Vragen). */
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.onk-sugg [data-s],.onk-sugg .onk-s:not([data-vq]):not([data-bedoel]),.onk-sugg .onk-bk,.onk-sugg .onk-vr,.onk-sugg .onk-on'))manual=null;},true);
+/* Echt typen (isTrusted) zet de keuze terug naar automatisch. */
+document.addEventListener('input',function(e){var t=e.target;if(t&&t.matches&&t.matches(BALK)&&(e.isTrusted||!t.value.trim()))manual=null;},true);
 /* Zodra je typt, de data van het antwoord alvast laden: tikken op Vragen geeft dan meteen het antwoord */
 var prefKey='';
 function voorladen(){var ver=versie(),k=isEn()+'|'+ver;if(prefKey===k)return;prefKey=k;[load(),bron(ver),loadOnd(),loadDelen(),loadTopics()].forEach(function(p){p.catch(function(){});});}
