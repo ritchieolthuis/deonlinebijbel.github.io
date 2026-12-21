@@ -4277,3 +4277,7 @@ html.onk-white-mode:not(#a):not(#b):not(#c),html.onk-white-mode:not(#a):not(#b):
   html.onk-home .onk-bk-desk li button{display:flex!important;align-items:center;min-height:56px;padding:14px 18px!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:16px!important;background:#29546C!important;color:#fff!important;box-shadow:0 2px 6px rgba(20,40,52,.12)!important;font-size:16px!important;line-height:1.25!important}
   html.onk-home .onk-bk-desk li button:hover,html.onk-home .onk-bk-desk li button:focus-visible{background:#1f4257!important;border-color:#1f4257!important}
 }
+
+/*onk-wit-schakelaar*/
+/* In de witte modus is --header wit, dus een aangezette schakelaar (bg-header) werd wit op wit. Aan = donkerblauw, zoals de traditionele modus. */
+html.onk-white-mode [role="switch"][aria-checked="true"] span[class*="bg-header"]{background:#29546C!important;border-color:#29546C!important}
