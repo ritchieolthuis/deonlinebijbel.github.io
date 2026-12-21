@@ -269,7 +269,7 @@ html.onk-white-mode .tab.on,html.onk-white-mode .sorteer button.on{background:#f
 html.onk-white-mode .tabs{background:#eef2f4!important}
 @media (display-mode:standalone) and (pointer:coarse){html.onk-white-mode::before{background:#fff!important;background-image:none!important}}
 </style>
-<link rel="stylesheet" href="/onk-tabs.css?v=20261220213433">
+<link rel="stylesheet" href="/onk-tabs.css?v=20261221a">
 <link rel="icon" type="image/png" sizes="512x512" href="/icon.png?v=bijbel6"><link rel="shortcut icon" type="image/png" href="/icon.png?v=bijbel6"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=bijbel6"></head>
 <body>
 <header>
@@ -340,9 +340,10 @@ html.onk-white-mode .tabs{background:#eef2f4!important}
       fetch('/data/sv.json').then(function(r){return r.json();}),
       fetch('/data/chapterTitles'+(EN?'-en':'')+'.json').then(function(r){return r.json();}),
       fetch('/data/kjv.json').then(function(r){return r.json();}),
-      (toon==='hsv'||toon==='nbg51')?fetch('/data/seo/'+toon+'.json').then(function(r){return r.json();}):Promise.resolve(null)
+      fetch('/data/seo/hsv.json').then(function(r){return r.json();}),
+      fetch('/data/seo/nbg51.json').then(function(r){return r.json();})
     ]).then(function(res){
-      var d=res[0];TITELS=res[1];var kjv=res[2];var extra=res[3];
+      var d=res[0];TITELS=res[1];var kjv=res[2];var hsvD=res[3],nbgD=res[4];
       DATA=d;VERSEN=[];
       VERSEN_TOON=toon;
       d.forEach(function(b,bi){BOEKSLUG[bi]=slug(b.name);NLNAME[bi]=b.name;if(EN&&kjv[bi]&&kjv[bi].name)b.name=kjv[bi].name;});
@@ -353,9 +354,11 @@ html.onk-white-mode .tabs{background:#eef2f4!important}
           c.v.forEach(function(t,vi){
             var n=norm(t);
             var tk=kjv[bi]&&kjv[bi].chapters[ci]&&kjv[bi].chapters[ci].v[vi]||'';
-            var tx=extra&&extra[bi]&&extra[bi].chapters[ci]&&extra[bi].chapters[ci].v[vi]||'';
-            /* de woordlijsten van KJV en de extra vertaling worden pas gemaakt als ze nodig zijn (scheelt de helft van het opbouwen) */
-            VERSEN.push(new VR(bi,ci+1,vi+1,b.name+' '+(ci+1)+':'+(vi+1),toon==='kjv'?tk:(extra&&tx?tx:t),n?n.split(' '):[],t,tk,tx));
+            var hs=hsvD&&hsvD[bi]&&hsvD[bi].chapters[ci]&&hsvD[bi].chapters[ci].v[vi]||'';
+            var nb=nbgD&&nbgD[bi]&&nbgD[bi].chapters[ci]&&nbgD[bi].chapters[ci].v[vi]||'';
+            var vv=new VR(bi,ci+1,vi+1,b.name+' '+(ci+1)+':'+(vi+1),toon==='kjv'?tk:(toon==='hsv'&&hs?hs:(toon==='nbg51'&&nb?nb:t)),n?n.split(' '):[],t,tk,hs);
+            vv.tx={sv:t,kjv:tk,hsv:hs,nbg51:nb};vv.tk={};
+            VERSEN.push(vv);
           });
         });
       });
@@ -368,12 +371,15 @@ html.onk-white-mode .tabs{background:#eef2f4!important}
   var GROEPEN=[
     'verraad verraadt verraden verraadde verraadden verried verrieden verradende verrader verraders verraderij',
     'redding zaligheid behoudenis behoudenissen verlossing verlossingen',
-    'gered redden redt redde redden verlost behouden'
+    'gered redden redt redde redden verlost behouden',
+    'you ye'
   ].map(function(g){return g.split(' ');});
   function vormen(w){var o=null;GROEPEN.forEach(function(g){if(g.indexOf(w)>=0){o=o||{};g.forEach(function(x){o[x]=1;});}});return o;}
   /* "zalig" betekent ook "gelukkig": het telt alleen als gered bij zalig worden of zalig maken */
   function zaligGered(toks){for(var j=0;j<toks.length;j++){if(/^zaligm|^zaligg/.test(toks[j]))return true;if(toks[j]==='zalig'&&/ (word|wordt|worden|werd|werden|geworden|maken|maakt|gemaakt) /.test(' '+toks.slice(Math.max(0,j-3),j+4).join(' ')+' '))return true;}return false;}
 
+  var VERNAAM={sv:'SV',hsv:'HSV',nbg51:'NBG51',kjv:'KJV'};
+  function vtok(v,ver){v.tk=v.tk||{};if(!v.tk[ver]){var n=norm((v.tx&&v.tx[ver])||'');v.tk[ver]=n?n.split(' '):[];}return v.tk[ver];}
   function zoek(q){
     if(BOUWV)BOUWV();
     var qn=norm(q); if(!qn)return {treffers:[],per:[],tot:0,w:[],laatstePrefix:false};
@@ -407,13 +413,25 @@ html.onk-white-mode .tabs{background:#eef2f4!important}
       }
       return {frase:fraseOk};
     }
+    /* Engels (of KJV eerst): KJV. Nederlands: de profielvertaling eerst. Een vers dat woordelijk (1 op 1) in een vertaling staat, kiest die vertaling. */
+    var eerst=EN?'kjv':VERSEN_TOON;
+    var VOLG=[eerst].concat(['sv','kjv','nbg51','hsv'].filter(function(x){return x!==eerst;}));
+    var rest2=[];
     VERSEN.forEach(function(v){
-      var a=past(v.tok)||(v.tokX&&v.tokX.length?past(v.tokX):false), b=a?null:past(v.tokKjv||[]);
-      var m=a||b;
-      if(!m)return;
-      (m.frase?fase:rest).push(v);
+      var best=null;
+      for(var k2=0;k2<VOLG.length;k2++){
+        var ver=VOLG[k2], m2=past(vtok(v,ver));
+        if(!m2)continue;
+        if(m2.frase){best={ver:ver,m:m2};break;}
+        if(!best)best={ver:ver,m:m2};
+      }
+      if(!best)return;
+      var o=Object.create(v);
+      o.tekst=(v.tx&&v.tx[best.ver])||v.tekst;o.ver=best.ver;
+      if(best.ver!==VERSEN_TOON)o.ref=v.ref+' ('+VERNAAM[best.ver]+')';
+      if(best.m.frase)fase.push(o);else if(best.ver===eerst)rest.push(o);else rest2.push(o);
     });
-    var treffers=fase.concat(rest);
+    var treffers=fase.concat(rest,rest2);
     var per=[];for(var k=0;k<DATA.length;k++)per[k]=0;
     treffers.forEach(function(v){per[v.bi]++;});
     return {treffers:treffers,per:per,tot:treffers.length,w:w,laatstePrefix:laatstePrefix};
@@ -436,15 +454,19 @@ html.onk-white-mode .tabs{background:#eef2f4!important}
   }
   // "john 3:16", "Johannes 3 vers 16", "1 cor 13", "ps 23.1" -> {bi,ci,vi}
   function parseRef(q){
-    /* Parseer verwijzingen vóór norm() de scheidingstekens : en - verwijdert. */
+    /* Ruwe tekst met : ; . , en streepjes, zodat 4:4-5, 4;4-5, 4.4 en 5 en 4 4 5 allemaal werken (één oplopend bereik). */
     var n=String(q).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
-    n=n.replace(/\b(vers|verse|vs|v|hoofdstuk|hfst|chapter|ch)\b/g,' ').replace(/[.,;!?()\[\]"'“”‘’–—]/g,' ').replace(/\s+/g,' ').trim();
-    var m=/^((?:[123]|i{1,3}) ?[a-z]+(?: [a-z]+)*|[a-z]+(?: [a-z]+)*) (\d+)(?::(\d+)(?:-(\d+))?| (\d+)(?:-(\d+))?)?$/.exec(n);
+    n=n.replace(/\b(vers|verse|vs|v|hoofdstuk|hfst|chapter|ch)\b/g,' ').replace(/[!?()\[\]"'“”‘’]/g,' ').replace(/\s+/g,' ').trim();
+    var m=/^((?:[123]|i{1,3}) ?[a-z]+(?: [a-z]+)*|[a-z]+(?: [a-z]+)*) (\d+)(.*)$/.exec(n);
     if(!m)return null;
+    var rest=m[3].trim(),nums=[];
+    if(rest){var sch=rest.replace(/\b(en|and|tot|to)\b/g,' ').replace(/\s*[-–—]\s*/g,'-').replace(/[\s:;.,]+/g,' ').trim();if(sch){var toks=sch.split(' ');for(var t=0;t<toks.length;t++){var tk=toks[t];if(/^\d+-\d+$/.test(tk)){var pr=tk.split('-').map(Number);if(pr[1]<pr[0])return null;for(var x=pr[0];x<=pr[1];x++)nums.push(x);}else if(/^\d+$/.test(tk))nums.push(+tk);else return null;}}}
+    for(var k=1;k<nums.length;k++)if(nums[k]!==nums[k-1]+1)return null;
+    var vi=nums.length?nums[0]:0,ve=nums.length?nums[nums.length-1]:0;
     var bi=boekIndex(m[1]); if(bi<0)return {invalid:true};
-    var ci=+m[2],vi=+(m[3]||m[5]||0),ve=+(m[4]||m[6]||vi),b=DATA[bi];
-    if(ci<1||ci>b.chapters.length)return {invalid:true,bi:bi,ci:ci,vi:vi};
-    if(vi&&(vi<1||ve<vi||ve>b.chapters[ci-1].v.length))return {invalid:true,bi:bi,ci:ci,vi:vi};
+    var ci=+m[2],bd=DATA[bi];
+    if(ci<1||ci>bd.chapters.length)return {invalid:true,bi:bi,ci:ci,vi:vi};
+    if(vi&&(vi<1||ve<vi||ve>bd.chapters[ci-1].v.length))return {invalid:true,bi:bi,ci:ci,vi:vi};
     return {bi:bi,ci:ci,vi:vi,ve:ve};
   }
   function boekenVoor(q){
@@ -486,7 +508,7 @@ html.onk-white-mode .tabs{background:#eef2f4!important}
     el.innerHTML='<div class="versrij"><p class="kop met-ico"><span class="ico ico-donker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg></span>'+T('Hoofdstukken','Chapters')+'</p></div><div class="ondlijst">'+
       tt.map(function(x){return '<a class="ond" href="/'+BOEKSLUG[x.bi]+'/'+x.ci+'/"><span class="nl"><b class="cn">'+x.ci+' '+esc(DATA[x.bi].name)+'</b> \u2013 '+esc(x.t)+'</span><span class="n">&rarr;</span></a>';}).join('')+'</div>';
   }
-  function vHref(v){return '/'+BOEKSLUG[v.bi]+'/'+v.ci+'/?ref='+DATA[v.bi].code+'.'+v.ci+'.'+v.vi+'&v='+VERSEN_TOON;}
+  function vHref(v){return '/'+BOEKSLUG[v.bi]+'/'+v.ci+'/?ref='+DATA[v.bi].code+'.'+v.ci+'.'+v.vi+'&v='+(v.ver||VERSEN_TOON);}
   function markeer(tekst,w,laatstePrefix){
     return tekst.replace(/[\p{L}\p{N}]+/gu,function(woord){
       var n=norm(woord);
@@ -642,9 +664,10 @@ html.onk-white-mode .tabs{background:#eef2f4!important}
     if(rf){
       var rb=DATA[rf.bi],rtitel=(TITELS&&TITELS[rb.code]&&TITELS[rb.code][rf.ci-1])||'';
       var rv=rf.vi?VERSEN.filter(function(v){return v.bi===rf.bi&&v.ci===rf.ci&&v.vi>=rf.vi&&v.vi<=rf.ve;}):[];
-      sam.innerHTML=T('Gevonden: ','Found: ')+'<b>'+esc(rb.name)+' '+rf.ci+(rf.vi?':'+rf.vi:'')+'</b>';
+      sam.innerHTML=T('Gevonden: ','Found: ')+'<b>'+esc(rb.name)+' '+rf.ci+(rf.vi?':'+rf.vi+(rf.ve>rf.vi?'-'+rf.ve:''):'')+'</b>';
       filt.innerHTML='';leeg.hidden=true;bk.innerHTML='';meer.hidden=true;lijstEl.innerHTML='';document.getElementById('versRij').hidden=true;
       var rh='<p class="kop met-ico">'+ikoon('top')+T('Top resultaat','Top result')+'</p>';
+      if(rf.vi&&rf.ve>rf.vi)rh+='<a class="top-res" href="/'+BOEKSLUG[rf.bi]+'/'+rf.ci+'/?ref='+rb.code+'.'+rf.ci+'.'+rf.vi+'-'+rf.ve+'&v='+VERSEN_TOON+'"><div class="ref">'+esc(rb.name)+' '+rf.ci+':'+rf.vi+'-'+rf.ve+'</div><div class="tekst">'+T('Open alle verzen van dit bereik','Open all verses in this range')+'</div></a>';
       if(rv.length)rv.forEach(function(v){rh+='<a class="top-res" href="'+vHref(v)+'"><div class="ref">'+esc(v.ref)+'</div><div class="tekst">'+esc(v.tekst)+'</div></a>';});
       rh+='<a class="top-res" style="margin-top:12px" href="/'+BOEKSLUG[rf.bi]+'/'+rf.ci+'/"><div class="ref">'+esc(rb.name)+' '+rf.ci+(rtitel?' – '+esc(rtitel):'')+'</div><div class="tekst">'+T('Lees het hele hoofdstuk','Read the whole chapter')+'</div></a>';
       topBlok.innerHTML=rh;
@@ -911,7 +934,7 @@ html.onk-white-mode .tabs{background:#eef2f4!important}
   /* vergrootglas links in de balk: focus de balk */
   var ic=f.querySelector('svg');if(ic){ic.style.cursor='text';ic.addEventListener('click',function(){q.focus();});}
 }catch(err){}})();</script>
-<script src="/onk-tabs.js?v=20261220213433"></script>
+<script src="/onk-tabs.js?v=20261221a"></script>
 <script id="onk-vraag-lader">(function(){var s=document.createElement('script');s.src='/vragen/vragen.js?v=q20261217j';document.body.appendChild(s);})();</script>
 </body>
 </html>

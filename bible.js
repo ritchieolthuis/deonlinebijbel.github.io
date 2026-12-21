@@ -2705,34 +2705,37 @@ try{const _onkPgFriends=OnkPgFriends;OnkPgFriends=async function(){const list=aw
     if(DATA&&window.__onkSugEn===enL)return Promise.resolve(DATA);
     if(LOAD&&window.__onkSugLoadEn===enL)return LOAD;
     window.__onkSugLoadEn=enL;
-    LOAD=fetch(enL?'/data/kjv.json':'/data/sv.json').then(function(r){return r.json();}).then(function(d){
-      var out=[];
-      d.forEach(function(b){b.chapters.forEach(function(c){c.v.forEach(function(t){out.push(' '+norm(t)+' ');});});});
-      DATA=out.join('\n');window.__onkSugEn=enL;return DATA;
+    LOAD=Promise.all(['sv','kjv','hsv','nbg51'].map(function(k){return fetch(k==='hsv'||k==='nbg51'?'/data/seo/'+k+'.json':'/data/'+k+'.json').then(function(r){return r.json();});})).then(function(all){
+      var byK={sv:all[0],kjv:all[1],hsv:all[2],nbg51:all[3]};
+      var dvv='';try{dvv=(localStorage.getItem('bible-default-version')||'').toLowerCase();}catch(e){}
+      var eerst=enL?'kjv':(['sv','kjv','hsv','nbg51'].indexOf(dvv)>=0?dvv:'sv');
+      var volg=[eerst].concat(['sv','kjv','hsv','nbg51'].filter(function(x){return x!==eerst;}));
+      window.__onkSugC=volg.map(function(k){var out=[];byK[k].forEach(function(bk){bk.chapters.forEach(function(c){c.v.forEach(function(t){out.push(' '+norm(t)+' ');});});});return out.join('\n');});
+      DATA=window.__onkSugC[0];window.__onkSugEn=enL;return DATA;
     });
     return LOAD;
   }
-  function suggesties(raw){
+  function suggesties(raw,corpus){
     var heeftSpatie=/\s$/.test(raw);
     var q=norm(raw);
-    if(!q||!DATA)return [];
+    if(!q||!corpus)return [];
     var w=q.split(' ');
     var teller={};
     var re;
     if(heeftSpatie){
       re=new RegExp(' '+esc(q)+' (\\S+)','g');
-      var m;while((m=re.exec(DATA))!==null){var s=q+' '+m[1];teller[s]=(teller[s]||0)+1;}
+      var m;while((m=re.exec(corpus))!==null){var s=q+' '+m[1];teller[s]=(teller[s]||0)+1;}
     }else{
       var vast=w.slice(0,-1).join(' ');
       var deel=w[w.length-1];
       var pre=vast?esc(vast)+' ':'';
-      var heelWoord=new RegExp(' '+pre+esc(deel)+' ').test(DATA);
+      var heelWoord=new RegExp(' '+pre+esc(deel)+' ').test(corpus);
       if(heelWoord){
         var re3=new RegExp(' '+pre+esc(deel)+' (\\S+)','g');
-        var m3;while((m3=re3.exec(DATA))!==null){var s3=(vast?vast+' ':'')+deel+' '+m3[1];teller[s3]=(teller[s3]||0)+1;}
+        var m3;while((m3=re3.exec(corpus))!==null){var s3=(vast?vast+' ':'')+deel+' '+m3[1];teller[s3]=(teller[s3]||0)+1;}
       }else{
         re=new RegExp(' '+pre+'('+esc(deel)+'\\S*) ','g');
-        var m2;while((m2=re.exec(DATA))!==null){var s2=(vast?vast+' ':'')+m2[1];teller[s2]=(teller[s2]||0)+1;}
+        var m2;while((m2=re.exec(corpus))!==null){var s2=(vast?vast+' ':'')+m2[1];teller[s2]=(teller[s2]||0)+1;}
       }
     }
     return Object.keys(teller).sort(function(a,b){return teller[b]-teller[a];}).filter(function(x){return x!==q;}).slice(0,6);
@@ -2765,7 +2768,7 @@ try{const _onkPgFriends=OnkPgFriends;OnkPgFriends=async function(){const list=aw
   function isEn(){var l=(localStorage.getItem('bible-locale')||document.documentElement.lang||'nl').toLowerCase();return l.indexOf('en')===0;}
   function tx(nl,en){return isEn()?en:nl;}
   /* jezus = jesus: een woord dat met jes of jez begint zoekt ook de andere spelling */
-  function alt(w){var m=/^je([sz])/.exec(w);return m?[w,'je'+(m[1]==='s'?'z':'s')+w.slice(3)]:[w];}
+  function alt(w){if(w==='you'||w==='ye')return['you','ye'];var m=/^je([sz])/.exec(w);return m?[w,'je'+(m[1]==='s'?'z':'s')+w.slice(3)]:[w];}
   function flip(raw){return String(raw).replace(/\bje([sz])/gi,function(x,c){return 'je'+(c.toLowerCase()==='s'?'z':'s');});}
   function rijk(){
     var en=isEn();
@@ -2774,38 +2777,45 @@ try{const _onkPgFriends=OnkPgFriends;OnkPgFriends=async function(){const list=aw
     if(RICHP)return RICHP;
     RICHP=Promise.all([
       fetch('/data/sv.json').then(function(r){return r.json();}),
-      en?fetch('/data/kjv.json').then(function(r){return r.json();}):Promise.resolve(null),
-      fetch('/data/onderwerpen-nl.json').then(function(r){return r.json();})
+      fetch('/data/kjv.json').then(function(r){return r.json();}),
+      fetch('/data/onderwerpen-nl.json').then(function(r){return r.json();}),
+      fetch('/data/seo/hsv.json').then(function(r){return r.json();}),
+      fetch('/data/seo/nbg51.json').then(function(r){return r.json();})
     ]).then(function(r){
-      var sv=r[0],src=r[1]||sv,ver=[];
-      src.forEach(function(b,bi){b.chapters.forEach(function(c,ci){c.v.forEach(function(t,vi){ver.push({bi:bi,ci:ci+1,vi:vi+1,t:t,k:nm(t).split(' ')});});});});
+      var vs={sv:r[0],kjv:r[1],hsv:r[3],nbg51:r[4]},sv=r[0],src=en?r[1]:sv,ver=[];
+      /* Elk vers in alle vier vertalingen. Engels: KJV eerst; Nederlands: de profielvertaling eerst. */
+      var dvv='';try{dvv=(localStorage.getItem('bible-default-version')||'').toLowerCase();}catch(e){}
+      var eerst=en?'kjv':(['sv','kjv','hsv','nbg51'].indexOf(dvv)>=0?dvv:'sv');
+      src.forEach(function(b,bi){b.chapters.forEach(function(c,ci){c.v.forEach(function(t,vi){
+        var tx={};['sv','kjv','hsv','nbg51'].forEach(function(k){var bb=vs[k]&&vs[k][bi],cc=bb&&bb.chapters[ci];tx[k]=(cc&&cc.v[vi])||'';});
+        ver.push({bi:bi,ci:ci+1,vi:vi+1,t:t,tx:tx,tk:{}});
+      });});});
       var ond=r[2].map(function(o){return {name:o.name,nl:o.nl,n:o.n,z:' '+nm(o.nl)+' '+nm(o.name)};});
-      RICH={en:en,sv:sv,src:src,ver:ver,ond:ond};return RICH;
+      RICH={en:en,sv:sv,src:src,ver:ver,ond:ond,eerst:eerst};return RICH;
     }).catch(function(){RICHP=null;return {en:en,sv:[],src:[],ver:[],ond:[]};});
     return RICHP;
   }
   function woordPast(k,vs,laatstePrefix){for(var i=0;i<vs.length;i++){if(laatstePrefix?k.indexOf(vs[i])===0:k===vs[i])return true;}return false;}
+  var VERNAAM_H={sv:'SV',hsv:'HSV',nbg51:'NBG51',kjv:'KJV'};
   function zoekVers(R,raw,max){
     var q=nm(raw);if(!q)return [];
     var w=q.split(' '),n=w.length,wv=w.map(alt),pre=!/\s$/.test(raw);
-    var fr=[],rest=[];
-    for(var i=0;i<R.ver.length&&fr.length<max;i++){
-      var v=R.ver[i],k=v.k,ok=true;
-      for(var j=0;j<n&&ok;j++){
-        var vs=wv[j],lp=pre&&j===n-1,g=false;
-        for(var t=0;t<k.length&&!g;t++)g=woordPast(k[t],vs,lp);
-        if(!g)ok=false;
-      }
-      if(!ok)continue;
-      var fraze=false;
-      for(var s=0;s+n<=k.length&&!fraze;s++){
-        var all=true;
-        for(var j2=0;j2<n&&all;j2++)all=woordPast(k[s+j2],wv[j2],pre&&j2===n-1);
-        fraze=all;
-      }
-      if(fraze)fr.push(v);else if(rest.length<max)rest.push(v);
+    var eerst=R.eerst||'sv',VOLG=[eerst].concat(['sv','kjv','nbg51','hsv'].filter(function(x){return x!==eerst;}));
+    function tokOf(v,ver){if(!v.tk[ver]){var m=nm(v.tx[ver]||'');v.tk[ver]=m?m.split(' '):[];}return v.tk[ver];}
+    function past(k){
+      for(var j=0;j<n;j++){var vs=wv[j],lp=pre&&j===n-1,g=false;for(var t=0;t<k.length&&!g;t++)g=woordPast(k[t],vs,lp);if(!g)return null;}
+      for(var s2=0;s2+n<=k.length;s2++){var all=true;for(var j2=0;j2<n&&all;j2++)all=woordPast(k[s2+j2],wv[j2],pre&&j2===n-1);if(all)return {frase:true};}
+      return {frase:false};
     }
-    return fr.concat(rest).slice(0,max);
+    var fr=[],rest=[],rest2=[];
+    for(var i=0;i<R.ver.length&&fr.length<max;i++){
+      var v=R.ver[i],best=null;
+      for(var k2=0;k2<VOLG.length;k2++){var ver=VOLG[k2],m=past(tokOf(v,ver));if(!m)continue;if(m.frase){best={ver:ver,f:true};break;}if(!best)best={ver:ver,f:false};}
+      if(!best)continue;
+      var o={bi:v.bi,ci:v.ci,vi:v.vi,t:v.tx[best.ver]||v.t,ver:best.ver};
+      if(best.f)fr.push(o);else if(best.ver===eerst)rest.push(o);else rest2.push(o);
+    }
+    return fr.concat(rest,rest2).slice(0,max);
   }
   function markeer(t,raw){
     var w=nm(raw).split(' '),wv=w.map(alt),pre=!/\s$/.test(raw);
@@ -2879,16 +2889,16 @@ try{const _onkPgFriends=OnkPgFriends;OnkPgFriends=async function(){const list=aw
     Promise.all([laad(),rijk()]).then(function(r){
       if(tok!==VTOK)return;
       var R=r[1],en=R.en;
-      var lijst=suggesties(raw);
-      var f=flip(raw);
-      if(f!==raw){suggesties(f).forEach(function(x){if(lijst.indexOf(x)<0)lijst.push(x);});}
+      var lijst=[],corp=window.__onkSugC||[DATA],f=flip(raw);
+      corp.forEach(function(c){suggesties(raw,c).forEach(function(x){if(lijst.indexOf(x)<0)lijst.push(x);});});
+      if(f!==raw)corp.forEach(function(c){suggesties(f,c).forEach(function(x){if(lijst.indexOf(x)<0)lijst.push(x);});});
       lijst=lijst.slice(0,5);
       var h='',ho='',hs='';
       if(lijst.length)hs+=lijst.map(function(s){return '<button type="button" class="onk-s" data-s="'+html(s)+'"><span class="ic">'+ico()+'</span><span>'+html(s)+'</span></button>';}).join('');
       var vers=zoekVers(R,raw,4);
       if(vers.length)h+=vers.map(function(v){
         var bk=R.sv[v.bi]||R.src[v.bi];
-        return '<a class="onk-vr" href="/'+slugB(bk.name)+'/'+v.ci+'/?ref='+bk.code+'.'+v.ci+'.'+v.vi+'&v='+(en?'kjv':'sv')+'"><span class="rf">'+html(R.src[v.bi].name)+' '+v.ci+':'+v.vi+'</span><span class="tk">'+markeer(v.t,raw)+'</span></a>';
+        return '<a class="onk-vr" href="/'+slugB(bk.name)+'/'+v.ci+'/?ref='+bk.code+'.'+v.ci+'.'+v.vi+'&v='+v.ver+'"><span class="rf">'+html(R.src[v.bi].name)+' '+v.ci+':'+v.vi+(v.ver!==(R.eerst||'sv')?' ('+VERNAAM_H[v.ver]+')':'')+'</span><span class="tk">'+markeer(v.t,raw)+'</span></a>';
       }).join('');
       var ond=zoekOnd(R,raw,5);
       if(ond.length)ho+=ond.map(function(o){
@@ -3301,6 +3311,7 @@ function taal(){var l=(localStorage.getItem('bible-locale')||document.documentEl
   function namen(b){var n=[norm(b.name)];if(ENNAME[b.code])n.push(norm(ENNAME[b.code]));(BOEK_INVOER_ALIAS[b.code]||[]).forEach(function(x){n.push(norm(x));});return n.filter(function(x,i,a){return x&&a.indexOf(x)===i;});}
   function afstand(a,b){if(Math.abs(a.length-b.length)>3)return 99;var p=Array.from({length:b.length+1},function(_,i){return i;}),c=[];for(var i=1;i<=a.length;i++){c=[i];for(var j=1;j<=b.length;j++)c[j]=Math.min(c[j-1]+1,p[j]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[b.length];}
   function boekNaamBij(q,n){if(n===q||n.indexOf(q)===0)return true;var qn=q.replace(/^(\d)\s*/,''),nn=n.replace(/^(\d)\s*/,'');if((q.match(/^\d/)||n.match(/^\d/))&&q.match(/^\d/)?.[1]!==n.match(/^\d/)?.[1])return false;if(qn.length<5)return false;function klank(s){return s.replace(/th/g,'t').replace(/ph/g,'f').replace(/k/g,'c').replace(/([aeiou])\1+/g,'$1');}return afstand(klank(qn),klank(nn))<=Math.min(3,Math.max(1,Math.floor(klank(nn).length/5)));}
+  window.__onkBoekNaamBij=boekNaamBij;
   function ikoon(p){return '<span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg></span>';}
   var IK_BOEK='<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>';
   var IK_VERS='<path d="M4 6h16M4 12h16M4 18h10"/>';
@@ -3316,16 +3327,25 @@ function taal(){var l=(localStorage.getItem('bible-locale')||document.documentEl
   }
   // "john 3:16", "Johannes 3 vers 16", "1 cor 13", "ps 23.1"
   function parseRef(d,q){
-    var m=/^((?:[123]|i{1,3}) ?[a-z]+(?: [a-z]+)*|[a-z]+(?: [a-z]+)*) (\d+)(?: (\d+))?$/.exec(q.replace(/\b(vers|verse|vs|v|hoofdstuk|hfst|chapter|ch)\b/g,' ').replace(/\s+/g,' ').trim());
+    /* Ruwe tekst (met : . , -), zodat "Exodus 20:4-8", "Exodus 20, 1-8" en "Exodus 20 4-8" een versbereik zijn. */
+    var raw=String(q).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\b(vers|verse|vs|v|hoofdstuk|hfst|chapter|ch)\b/g,' ').replace(/[;!?()\[\]"'“”‘’]/g,' ').replace(/\s+/g,' ').trim();
+    var m=/^((?:[123]|i{1,3}) ?[a-z]+(?: [a-z]+)*|[a-z]+(?: [a-z]+)*) (\d+)(.*)$/.exec(raw);
     if(!m)return null;
-    var bk=null,pre=[];
-    d.forEach(function(b){namen(b).forEach(function(n){if(n===m[1])bk=b;else if(m[1].length>=3&&boekNaamBij(m[1],n)&&pre.indexOf(b)<0)pre.push(b);});});
+    /* Verzen: ; : . , spatie, streepje, en/and/tot/to. Eén oplopend bereik (4;4-5, 4.4 en 5, 4 4 5); losse niet-opvolgende verzen niet. */
+    var rest=m[3].trim(),nums=[];
+    if(rest){var sch=rest.replace(/\b(en|and|tot|to)\b/g,' ').replace(/\s*[-–—]\s*/g,'-').replace(/[\s:;.,]+/g,' ').trim();if(sch){var toks=sch.split(' ');for(var t=0;t<toks.length;t++){var tk=toks[t];if(/^\d+-\d+$/.test(tk)){var pr=tk.split('-').map(Number);if(pr[1]<pr[0])return null;for(var x=pr[0];x<=pr[1];x++)nums.push(x);}else if(/^\d+$/.test(tk))nums.push(+tk);else return null;}}}
+    for(var k=1;k<nums.length;k++)if(nums[k]!==nums[k-1]+1)return null;
+    var bnm=norm(m[1]),bk=null,pre=[];
+    d.forEach(function(b){namen(b).forEach(function(n){if(norm(n)===bnm)bk=b;else if(bnm.length>=3&&boekNaamBij(bnm,n)&&pre.indexOf(b)<0)pre.push(b);});});
     if(!bk&&pre.length===1)bk=pre[0];
     if(!bk)return null;
-    var ci=+m[2],vi=m[3]?+m[3]:0;
+    var ci=+m[2],vi=nums.length?nums[0]:0,ve=nums.length?nums[nums.length-1]:0;
     if(ci<1||ci>bk.chapters.length)return null;
-    if(vi&&vi>bk.chapters[ci-1].v.length)vi=0;
-    return {b:bk,ci:ci,vi:vi};
+    var lengte=bk.chapters[ci-1].v.length;
+    if(vi&&vi>lengte){vi=0;ve=0;}
+    if(vi&&ve>lengte)ve=lengte;
+    if(vi&&ve<vi)ve=vi;
+    return {b:bk,ci:ci,vi:vi,ve:ve};
   }
   function toon(t){
     if(window.__onkVulWacht&&!window.__onkRe)return; /* tijdens het typen niets bijwerken; na de pauze vult de lijst dit opnieuw aan */
@@ -3334,11 +3354,11 @@ function taal(){var l=(localStorage.getItem('bible-locale')||document.documentEl
     laad().then(function(d){
       var box=paneelVan(t);if(!box)return;
       [].slice.call(box.querySelectorAll('.onk-bk,.onk-rf')).forEach(function(x){x.parentNode.removeChild(x);});
-      var ref=parseRef(d,q);
+      var ref=parseRef(d,t.value);
       if(ref){
-        var s=slug(ref.b.name),naam=bn(ref.b)+' '+ref.ci+(ref.vi?':'+ref.vi:'');
+        var s=slug(ref.b.name),naam=bn(ref.b)+' '+ref.ci+(ref.vi?':'+ref.vi+(ref.ve>ref.vi?'-'+ref.ve:''):'');
         var h='';
-        if(ref.vi){var tx=ref.b.chapters[ref.ci-1].v[ref.vi-1]||'';h+='<a class="onk-s onk-rf" href="/'+s+'/'+ref.ci+'/?ref='+ref.b.code+'.'+ref.ci+'.'+ref.vi+'&v=sv">'+ikoon(IK_VERS)+'<span><b>'+esc(naam)+'</b><br><small style="opacity:.7">'+esc(tx.length>110?tx.slice(0,108)+'…':tx)+'</small></span></a>';}
+        if(ref.vi){var tx=ref.b.chapters[ref.ci-1].v[ref.vi-1]||'';h+='<a class="onk-s onk-rf" href="/'+s+'/'+ref.ci+'/?ref='+ref.b.code+'.'+ref.ci+'.'+ref.vi+(ref.ve>ref.vi?'-'+ref.ve:'')+'&v=sv">'+ikoon(IK_VERS)+'<span><b>'+esc(naam)+'</b><br><small style="opacity:.7">'+esc(tx.length>110?tx.slice(0,108)+'…':tx)+'</small></span></a>';}
         h+='<a class="onk-s onk-rf" href="/'+s+'/'+ref.ci+'/">'+ikoon(IK_BOEK)+'<span>'+esc(bn(ref.b)+' '+ref.ci)+' <small style="opacity:.7">'+tl('hele hoofdstuk','whole chapter')+'</small></span></a>';
         [].slice.call(box.querySelectorAll('[data-s]')).forEach(function(x){x.parentNode.removeChild(x);});
         if(window.onkPlaats&&box.querySelector('.onk-view[data-view="b"]')){window.onkPlaats(box,h);if(window.onkKiesTab)window.onkKiesTab(box,'b');}else{box.insertAdjacentHTML('afterbegin',h);box.hidden=false;}
@@ -3462,9 +3482,9 @@ function taal(){var l=(localStorage.getItem('bible-locale')||document.documentEl
         var nl=norm(b.name),en=window.__onkEN&&window.__onkEN[b.code]?norm(window.__onkEN[b.code]):'';
         return [nl,en].some(function(n){
           if(!n)return false;
-          if(boekNaamBij(q,n)||q.indexOf(n+' ')===0)return true;
+          if((window.__onkBoekNaamBij||function(){return false;})(q,n)||q.indexOf(n+' ')===0)return true;
           var words=q.split(' '),nameWords=n.split(' '),head=words.slice(0,nameWords.length).join(' ');
-          return words.length>nameWords.length&&/^\d/.test(words[nameWords.length])&&boekNaamBij(head,n);
+          return words.length>nameWords.length&&/^\d/.test(words[nameWords.length])&&(window.__onkBoekNaamBij||function(){return false;})(head,n);
         });
       });
       if(boekZoekopdracht){[].slice.call(box.querySelectorAll('.onk-tit')).forEach(function(x){x.remove();});return;}

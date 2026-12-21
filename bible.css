@@ -3838,8 +3838,8 @@ html.onk-inplan .library-scroll>.onk-pkop-host>.onk-ptitel,html.onk-inplan .libr
 
 /*onk-kop-icoonblauw*/
 /* Statusbalk-strook en kop blijven een vlak: de strook krijgt dezelfde zijwaartse kleurloop als de kop. */
-@media (max-width:767px){html:not(.onk-dark):not(:has(.onk-more-bg)):not(:has(.onk-ri-scrim)):not(:has(.fixed.inset-0[class*="bg-black"])) div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{background-image:var(--onk-kop-licht)!important}}
-@media (display-mode:standalone) and (pointer:coarse){html:not(.onk-dark):not(:has(.onk-more-bg)):not(:has(.onk-ri-scrim)):not(:has(.fixed.inset-0[class*="bg-black"]))::before{background-image:var(--onk-kop-licht)!important}}
+@media (max-width:767px){html:not(.onk-dark):not(.onk-white-mode):not(:has(.onk-more-bg)):not(:has(.onk-ri-scrim)):not(:has(.fixed.inset-0[class*="bg-black"])) div.fixed.inset-x-0.top-0.z-20[aria-hidden="true"]{background-image:var(--onk-kop-licht)!important}}
+@media (display-mode:standalone) and (pointer:coarse){html:not(.onk-dark):not(.onk-white-mode):not(:has(.onk-more-bg)):not(:has(.onk-ri-scrim)):not(:has(.fixed.inset-0[class*="bg-black"]))::before{background-image:var(--onk-kop-licht)!important}}
 
 /*onk-start-volgorde*/
 /* Volgorde op de startpagina (2026-12-10): titel, zoekbalk, verder lezen, uitleg. */
