@@ -4281,3 +4281,6 @@ html.onk-white-mode:not(#a):not(#b):not(#c),html.onk-white-mode:not(#a):not(#b):
 /*onk-wit-schakelaar*/
 /* In de witte modus is --header wit, dus een aangezette schakelaar (bg-header) werd wit op wit. Aan = donkerblauw, zoals de traditionele modus. */
 html.onk-white-mode [role="switch"][aria-checked="true"] span[class*="bg-header"]{background:#29546C!important;border-color:#29546C!important}
+
+/*onk-statusbalk-kop-kleur*/
+@media (display-mode:standalone) and (pointer:coarse){html[data-onk-sb="wit"]::before{background:#fff!important;background-image:none!important}html[data-onk-sb="blauw"]::before{background:#29546C!important;background-image:none!important}}
