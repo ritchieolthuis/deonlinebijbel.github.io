@@ -137,3 +137,10 @@ body.orde{--onder:114px}body.orde #strook{display:flex;gap:2px;height:18px;margi
 body.orde #onder .bl{grid-template-columns:1fr;padding:0}body.orde #onder .bl>span{display:none}
 /* phone: all five tabs, the favourites star included, always fit on one row (user, 2026-12-22) */
 @media (max-width:480px){.tabs{gap:clamp(4px,2.4vw,12px);justify-content:space-between}.tabs button{flex:0 1 auto;min-width:0;white-space:nowrap;font-size:clamp(11px,3.3vw,14px);padding-left:0;padding-right:0}.tabs button.fv{flex:none;min-width:22px;justify-content:center}}
+
+/* places in the life of a person (leven.json) */
+.stambol{width:16px;height:16px;border-radius:50%;display:block}
+.chips.fam{margin-top:0}.chip small{color:var(--muted);font-size:12px;font-weight:500}
+.lvt{padding:2px 14px 13px 58px;font-size:14px;line-height:1.55}.lvt p{margin:0 0 6px}.lvt sup{color:var(--c-b);font-weight:600;font-size:10.5px;margin-right:4px}.lvt a{display:inline-flex;align-items:center;gap:6px;min-height:36px;margin-bottom:4px;color:var(--c-b);font-weight:600;font-size:13px}.lvt a svg{width:15px;height:15px}
+/* signed in there are five tabs: also on a computer, a tablet and a phone on its side they fit on one row, the favourites as a star */
+@media (min-width:481px){.tabs:has(.fv){gap:4px;justify-content:space-between}.tabs:has(.fv) button{font-size:13px;white-space:nowrap;padding-left:0;padding-right:0}.tabs .fv{min-width:22px;justify-content:center}.tabs .fv svg{display:block}.tabs .fv span{display:none}}

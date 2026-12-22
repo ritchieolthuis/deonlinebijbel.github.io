@@ -88,3 +88,6 @@
   if (rail.addEventListener) rail.addEventListener('change', apply);
   if (document.body) apply(); else document.addEventListener('DOMContentLoaded', apply);
 })();
+
+/*onk-post* zelfde rode bolletje op losse pagina's, uit de stand die de app bewaart */
+;(function(){try{var s=JSON.parse(localStorage.getItem('bible-auth-v1')),c=JSON.parse(localStorage.getItem('onk-post'));if(s&&s.user&&c&&c.u===s.user.id&&c.n>0)document.documentElement.classList.add('onk-post')}catch(e){}})();

@@ -4299,3 +4299,9 @@ html .otl-mk:hover{background:var(--paper-deep,#eaeef0)}
 /*onk-voorstel-wacht*/
 .onk-sl-chip.onk-sl-wait{display:inline-flex;align-items:center;gap:4px}
 .onk-sl-waitp{display:flex;align-items:center;gap:6px}
+.onk-hg{position:absolute;top:10px;right:10px;z-index:3;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--surface,#fff);color:var(--terracotta,#29546C);border:1px solid rgba(29,43,51,.15);box-shadow:0 1px 6px rgba(0,0,0,.25);pointer-events:none}
+.onk-hg svg{width:17px;height:17px}
+/*onk-post-bolletje*/
+html.onk-post nav.onk-tabbar>button.onk-tab:nth-of-type(4) .onk-tab-ic{position:relative}
+html.onk-post nav.onk-tabbar>button.onk-tab:nth-of-type(4) .onk-tab-ic::after{content:"";position:absolute;top:-3px;right:-5px;width:9px;height:9px;border-radius:999px;background:#e05263;box-shadow:0 0 0 2px var(--surface,#fff)}
+html.onk-post nav.onk-tabbar>button.onk-tab:nth-of-type(4) .onk-tab-badge{display:none}
