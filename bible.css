@@ -4290,3 +4290,4 @@ html.onk-white-mode:not(#a):not(#b):not(#c),html.onk-white-mode:not(#a):not(#b):
 /*onk-plek*/ /* Locatie taggen in leesgroepberichten; de link zelf (.onk-plek) krijgt zijn opmaak uit 3d-interactief/koppeling.js */
 .onk-sl-rfoot{flex-wrap:wrap;gap:8px 16px}.onk-sl-rfoot .onk-plek-kies{display:contents}.onk-sl-rfoot .onk-plek-rij{order:-1;flex:0 0 100%;margin:0}.onk-sl-rfoot .onk-plek-plus{margin:0;text-align:left}
 .onk-plek-kies{margin:0 0 10px}.onk-plek-kies>.onk-plek-rij{margin:0 0 2px}.onk-plek-rij{white-space:normal}
+/*onk-melding-nieuws*/.onk-mld-ic.is-nieuws{border-radius:12px;background:#fff1bf;color:#a37a00}.onk-mld-ic.is-nieuws svg{width:22px;height:22px}
