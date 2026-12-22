@@ -2615,7 +2615,7 @@ function decorate(box){
     box.insertAdjacentHTML('beforeend','<div class="onk-vq"></div>');
     var q=inp.value;
     var auto=QWORD.test(q.replace(/^\s+/,''))||/\?\s*$/.test(q);
-    open(box,manual===null?auto:manual);
+    open(box,manual===true?true:auto);
     clearTimeout(timer);timer=setTimeout(function(){if(box.hasAttribute('data-vraag'))render(box);},700);
   }
   var compact=box.clientWidth>0&&box.clientWidth<720;

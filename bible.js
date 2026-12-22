@@ -2707,8 +2707,7 @@ try{const _onkPgFriends=OnkPgFriends;OnkPgFriends=async function(){const list=aw
     window.__onkSugLoadEn=enL;
     LOAD=Promise.all(['sv','kjv','hsv','nbg51'].map(function(k){return fetch(k==='hsv'||k==='nbg51'?'/data/seo/'+k+'.json':'/data/'+k+'.json').then(function(r){return r.json();});})).then(function(all){
       var byK={sv:all[0],kjv:all[1],hsv:all[2],nbg51:all[3]};
-      var dvv='';try{dvv=(localStorage.getItem('bible-default-version')||'').toLowerCase();}catch(e){}
-      var eerst=enL?'kjv':(['sv','kjv','hsv','nbg51'].indexOf(dvv)>=0?dvv:'sv');
+      var eerst=kiesEerst(enL);
       var volg=[eerst].concat(['sv','kjv','hsv','nbg51'].filter(function(x){return x!==eerst;}));
       window.__onkSugC=volg.map(function(k){var out=[];byK[k].forEach(function(bk){bk.chapters.forEach(function(c){c.v.forEach(function(t){out.push(' '+norm(t)+' ');});});});return out.join('\n');});
       DATA=window.__onkSugC[0];window.__onkSugEn=enL;return DATA;
@@ -2770,10 +2769,11 @@ try{const _onkPgFriends=OnkPgFriends;OnkPgFriends=async function(){const list=aw
   /* jezus = jesus: een woord dat met jes of jez begint zoekt ook de andere spelling */
   function alt(w){if(w==='you'||w==='ye')return['you','ye'];var m=/^je([sz])/.exec(w);return m?[w,'je'+(m[1]==='s'?'z':'s')+w.slice(3)]:[w];}
   function flip(raw){return String(raw).replace(/\bje([sz])/gi,function(x,c){return 'je'+(c.toLowerCase()==='s'?'z':'s');});}
+  function kiesEerst(en){var dvv='';try{dvv=(localStorage.getItem('bible-default-version')||'').toLowerCase();}catch(e){}return ['sv','kjv','hsv','nbg51'].indexOf(dvv)>=0?dvv:(en?'kjv':'sv');}
   function rijk(){
     var en=isEn();
     if(RICH&&RICH.en!==en){RICH=null;RICHP=null;}
-    if(RICH)return Promise.resolve(RICH);
+    if(RICH){RICH.eerst=kiesEerst(en);return Promise.resolve(RICH);}
     if(RICHP)return RICHP;
     RICHP=Promise.all([
       fetch('/data/sv.json').then(function(r){return r.json();}),
@@ -2784,8 +2784,7 @@ try{const _onkPgFriends=OnkPgFriends;OnkPgFriends=async function(){const list=aw
     ]).then(function(r){
       var vs={sv:r[0],kjv:r[1],hsv:r[3],nbg51:r[4]},sv=r[0],src=en?r[1]:sv,ver=[];
       /* Elk vers in alle vier vertalingen. Engels: KJV eerst; Nederlands: de profielvertaling eerst. */
-      var dvv='';try{dvv=(localStorage.getItem('bible-default-version')||'').toLowerCase();}catch(e){}
-      var eerst=en?'kjv':(['sv','kjv','hsv','nbg51'].indexOf(dvv)>=0?dvv:'sv');
+      var eerst=kiesEerst(en);
       src.forEach(function(b,bi){b.chapters.forEach(function(c,ci){c.v.forEach(function(t,vi){
         var tx={};['sv','kjv','hsv','nbg51'].forEach(function(k){var bb=vs[k]&&vs[k][bi],cc=bb&&bb.chapters[ci];tx[k]=(cc&&cc.v[vi])||'';});
         ver.push({bi:bi,ci:ci+1,vi:vi+1,t:t,tx:tx,tk:{}});
@@ -2797,6 +2796,7 @@ try{const _onkPgFriends=OnkPgFriends;OnkPgFriends=async function(){const list=aw
   }
   function woordPast(k,vs,laatstePrefix){for(var i=0;i<vs.length;i++){if(laatstePrefix?k.indexOf(vs[i])===0:k===vs[i])return true;}return false;}
   var VERNAAM_H={sv:'SV',hsv:'HSV',nbg51:'NBG51',kjv:'KJV'};
+  function levAfst(a,b){var p=[],c=[],i,j;for(j=0;j<=b.length;j++)p[j]=j;for(i=1;i<=a.length;i++){c=[i];for(j=1;j<=b.length;j++)c[j]=Math.min(c[j-1]+1,p[j]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[b.length];}
   function zoekVers(R,raw,max){
     var q=nm(raw);if(!q)return [];
     var w=q.split(' '),n=w.length,wv=w.map(alt),pre=!/\s$/.test(raw);
@@ -2819,7 +2819,7 @@ try{const _onkPgFriends=OnkPgFriends;OnkPgFriends=async function(){const list=aw
      /* Reserve, alleen als er niets exact is: het vers met de meeste woorden van de zin, ook bij een typfout of een halve zin. */
      if(n<2&&q.length<6)return [];
      var need=Math.max(2,Math.ceil(n*0.6)),sc=[];
-     function past2(tok,vs){for(var a=0;a<vs.length;a++){var w=vs[a];if(!w)continue;if(tok===w)return true;if(w.length>=4&&tok.indexOf(w)===0)return true;if(w.length>=5&&Math.abs(tok.length-w.length)<=2&&afstand(tok,w)<=(w.length>=7?2:1))return true;}return false;}
+     function past2(tok,vs){for(var a=0;a<vs.length;a++){var w=vs[a];if(!w)continue;if(tok===w)return true;if(w.length>=4&&tok.indexOf(w)===0)return true;if(w.length>=5&&Math.abs(tok.length-w.length)<=2&&levAfst(tok,w)<=(w.length>=7?2:1))return true;}return false;}
      for(var i3=0;i3<R.ver.length;i3++){
        var v3=R.ver[i3],hit=0;
        for(var k3=0;k3<VOLG.length;k3++){var toks=tokOf(v3,VOLG[k3]),h3=0;for(var q3=0;q3<n;q3++){for(var t3=0;t3<toks.length;t3++){if(past2(toks[t3],wv[q3])){h3++;break;}}}if(h3>hit)hit=h3;}
@@ -2913,7 +2913,7 @@ try{const _onkPgFriends=OnkPgFriends;OnkPgFriends=async function(){const list=aw
       var vers=zoekVers(R,raw,4);
       if(vers.length)h+=vers.map(function(v){
         var bk=R.sv[v.bi]||R.src[v.bi];
-        return '<a class="onk-vr" href="/'+slugB(bk.name)+'/'+v.ci+'/?ref='+bk.code+'.'+v.ci+'.'+v.vi+'&v='+v.ver+'"><span class="rf">'+html(R.src[v.bi].name)+' '+v.ci+':'+v.vi+(v.ver!==(R.eerst||'sv')?' ('+VERNAAM_H[v.ver]+')':'')+'</span><span class="tk">'+markeer(v.t,raw)+'</span></a>';
+        return '<a class="onk-vr" href="/'+slugB(bk.name)+'/'+v.ci+'/?ref='+bk.code+'.'+v.ci+'.'+v.vi+'&v='+v.ver+'"><span class="rf">'+html(R.src[v.bi].name)+' '+v.ci+':'+v.vi+' ('+VERNAAM_H[v.ver]+')'+'</span><span class="tk">'+markeer(v.t,raw)+'</span></a>';
       }).join('');
       var ond=zoekOnd(R,raw,5);
       if(ond.length)ho+=ond.map(function(o){
@@ -5301,7 +5301,7 @@ setInterval(ensure,400);ensure();
 /*ONK-BEL-END*/
 
 /*ONK-VRAAG-START*/
-;(function(){try{var s=document.createElement('script');s.src='/vragen/vragen.js?v=q20261222a';s.defer=true;document.head.appendChild(s);}catch(e){}})();
+;(function(){try{var s=document.createElement('script');s.src='/vragen/vragen.js?v=q20261222b';s.defer=true;document.head.appendChild(s);}catch(e){}})();
 /*ONK-VRAAG-END*/
 
 /*ONK-HOMEVRAAG-START*/
