@@ -1,7 +1,7 @@
 /* De Bijbel op de kaart: every event of the site's own timeline on a 3D globe or a flat map.
  * Data: data/kaart.json (built by bron/bouw.py). Library: MapLibre GL (vendor/, BSD). Map tiles: OpenFreeMap (free, no key). */
 import * as ml from './vendor/maplibre-gl.mjs';
-import { plekIn } from './plaatsnaam.js?v=c181be45a3';
+import { plekIn } from './plaatsnaam.js?v=5e6fd0cfef';
 ml.setWorkerUrl(new URL('./vendor/maplibre-gl-worker.mjs', import.meta.url).href);
 
 /* ---------- language, storage, helpers ---------- */
@@ -82,7 +82,7 @@ function style() {
     version: 8, projection: { type: set.flat ? 'mercator' : 'globe' }, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
     sky: { 'atmosphere-blend': 0 },
     sources: {
-      land: { type: 'geojson', data: new URL('data/land.json?v=c181be45a3', location.href).href },
+      land: { type: 'geojson', data: new URL('data/land.json?v=5e6fd0cfef', location.href).href },
       ne: { type: 'raster', tiles: ['https://tiles.openfreemap.org/natural_earth/ne2sr/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 6 },
       v: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
       dem: { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 12, attribution: 'Terrain Tiles' },
@@ -533,6 +533,7 @@ document.addEventListener('keydown', ev => { if (/INPUT|SELECT|TEXTAREA|BUTTON|^
 $('.pil').addEventListener('click', ev => { let b = ''; try { b = new URL(document.referrer).origin; } catch { } if (b === location.origin && history.length > 1 && !ev.metaKey && !ev.ctrlKey) { ev.preventDefault(); history.back(); } });
 addEventListener('storage', ev => { if (ev.key === 'bible-locale' && (ev.newValue || '').startsWith('en') !== EN) location.reload(); });
 addEventListener('hashchange', () => ready && fromHash());
+addEventListener('onk-favs', () => { if (ready && view.tab === 'f' && !view.d && !$('#paneel').hidden) panel(); });   // favorieten.js: a change made on another device
 
 document.body.classList.toggle('vlak', set.flat); night(); texts();
-load('data/kaart.json?v=c181be45a3').then(d => { D = d; prep(); pins(); bar(); day(); try { start(); } catch (e) { console.error(e); $('#laden p').textContent = T('Deze browser ondersteunt de kaart niet. WebGL is vereist.', 'This browser does not support the map. WebGL is required.'); } }).catch(e => { console.error(e); $('#laden p').textContent = T('De kaart is tijdelijk niet beschikbaar.', 'The map is temporarily unavailable.'); });
+load('data/kaart.json?v=5e6fd0cfef').then(d => { D = d; prep(); pins(); bar(); day(); try { start(); } catch (e) { console.error(e); $('#laden p').textContent = T('Deze browser ondersteunt de kaart niet. WebGL is vereist.', 'This browser does not support the map. WebGL is required.'); } }).catch(e => { console.error(e); $('#laden p').textContent = T('De kaart is tijdelijk niet beschikbaar.', 'The map is temporarily unavailable.'); });
