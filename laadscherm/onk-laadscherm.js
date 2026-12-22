@@ -21,12 +21,13 @@ function easter(y){var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%
 done:for(var yy=y-1;yy<=y;yy++){var E=easter(yy),d24=new Date(yy,11,24),first=add(d24,-d24.getDay()-21),P=[["kerst",new Date(yy,11,25),new Date(yy+1,0,6)],["pasen",add(E,-2),add(E,38)],["hemel",add(E,39),add(E,48)],["pink",add(E,49),add(E,55)],["advent",first,d24]];
 for(var i=0;i<P.length;i++)if(day(d)>=day(P[i][1])&&day(d)<=day(P[i][2])){key=P[i][0];break done}}}catch(e){}}
 if(v&&v!=="auto"&&F[v])key=v;R.key=key;R.bg=BG[key];
-if(v){R.forced=true;R.show=true;return R}
+if(v){R.forced=true;R.show=true;return R}var van=false;try{var nv=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];van=/(^|\.)desamenkomst\.nl$/i.test(document.referrer?new URL(document.referrer).hostname:"")&&(!nv||nv.type==="navigate")&&!sessionStorage.getItem("onk-sso-back")&&!/[?#&](code|access_token|error)=/.test(location.search+location.hash)}catch(e){}
+/* Via een link op desamenkomst.nl: altijd het laadscherm, ook binnen de 24 uur en ook in Safari op iPhone. */
+if(van){try{sessionStorage.removeItem("onk-sp-s");sessionStorage.setItem("onk-lds-first","1");localStorage.setItem("onk-lds-shown",String(Date.now()))}catch(e){}R.van=true;window.__onkLdsDue=true;R.show=true;return R}
 try{if(sessionStorage.getItem("onk-lds-force")==="1"){sessionStorage.removeItem("onk-lds-force");R.show=true;return R}}catch(e){}/* Beginscherm-app: altijd. Browser (Safari, Chrome, telefoon, tablet, computer): hoogstens eens per 24 uur per toestel. */
 var sa0=false;try{sa0=navigator.standalone===true||matchMedia("(display-mode:standalone)").matches}catch(e){}
 var due=true;if(!sa0){try{var last=+localStorage.getItem("onk-lds-shown")||0;due=!(last&&Date.now()-last<864e5);if(due&&sessionStorage.getItem("onk-sp-s")!=="1"&&sessionStorage.getItem("onk-lds-first")!=="1")localStorage.setItem("onk-lds-shown",String(Date.now()))}catch(e){}}
-window.__onkLdsDue=due;if(!due)return R;
-if(key==="wit")return R;
+window.__onkLdsDue=false;if(!due)return R;
 /* Een splash per tab-sessie: in-site navigaties, vernieuwen en terug/vooruit tonen hem nooit opnieuw. */
 var nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],t=nav&&nav.type||"navigate";
 if(!nav&&performance.navigation)t=["navigate","reload","back_forward"][performance.navigation.type]||"navigate";
@@ -37,13 +38,15 @@ var seen=0,nw=Date.now();try{seen=+localStorage.getItem("onk-lds-seen")||0;local
 var sa=false;try{sa=navigator.standalone===true||matchMedia("(display-mode:standalone)").matches}catch(e){}if(sa)first=true;if(seen&&nw-seen<20000)first=false;
 try{var ms=function(){try{localStorage.setItem("onk-lds-seen",String(Date.now()))}catch(e){}};addEventListener("pagehide",ms);document.addEventListener("visibilitychange",function(){if(document.hidden)ms()});setInterval(ms,10000)}catch(e){}
 R.show=t==="navigate"&&first&&!same&&!sso&&!/[?#&](code|access_token|error)=/.test(location.search+location.hash);
+/* Ook het witte scherm alleen bij een echte opening: verversen of een andere pagina toont nooit een laadscherm. */
+window.__onkLdsDue=R.show;
 }catch(e){}return R}/*LDS-DECIDE-END*/
 (function(){
   var q=new URLSearchParams(location.search),v=q.get("laadscherm"); if(v==="uit") return;
   var LDS=window.__onkLds||onkLdsDecide();
   /* iPhone/iPad in Safari (niet als app op het beginscherm): geen laadscherm. Safari kleurt zijn balken boven en onder met de kleur van het scherm (paars in de adventstijd); de app zelf heeft die balken niet. */
   try{var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-    if(ios&&!navigator.standalone&&!LDS.forced){LDS.show=false;var ov0=document.getElementById("onk-lds");if(ov0)ov0.remove();var ps0=document.getElementById("onk-lds-pre-st");if(ps0)ps0.textContent="#onk-splash{visibility:hidden!important}"}}catch(e){}
+    if(ios&&!navigator.standalone&&!LDS.forced&&!LDS.van){LDS.show=false;var ov0=document.getElementById("onk-lds");if(ov0)ov0.remove();var ps0=document.getElementById("onk-lds-pre-st");if(ps0)ps0.textContent="#onk-splash{visibility:hidden!important}"}}catch(e){}
   var script=document.currentScript,dir=(script&&script.src||"").replace(/[^\/]*$/,"");
   var F={advent:"1-Advent",kerst:"2-Kerst",pasen:"3-Pasen",hemel:"4-Hemelvaart",pink:"5-Pinksteren",wit:"0-Wit"};
   var forced=!!v,o=null,frame=null,t0=0,au=null,poll=null,closed=false,bootTimer=null,bootFallback=null,swBlk=null;
@@ -65,11 +68,6 @@ R.show=t==="navigate"&&first&&!same&&!sso&&!/[?#&](code|access_token|error)=/.te
     o=document.getElementById("onk-lds")||document.createElement("div"); o.id="onk-lds";
     o.style.cssText="position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100vh;height:100lvh;min-height:100%;z-index:2147483600;background:"+BG[KEY0]+";box-shadow:0 600px 0 0 "+({wit:"#29546C",advent:"#232560"}[KEY0]||BG[KEY0])+";opacity:1;transition:opacity .6s cubic-bezier(.4,0,.2,1)";
     (document.body||document.documentElement).appendChild(o);
-    /* Overslaan: wie snel een vers zoekt, is er met een tik doorheen. */
-    var sk=document.createElement("button"),skEn=false;try{skEn=localStorage.getItem("bible-locale")==="en"||/[?&](lang|locale)=en/.test(location.search)}catch(e){}
-    sk.type="button";sk.id="onk-lds-skip";sk.textContent=skEn?"Skip":"Overslaan";
-    sk.style.cssText="position:absolute;z-index:3;right:16px;top:calc(16px + env(safe-area-inset-top,0px));height:40px;padding:0 18px;border:1px solid rgba(29,43,51,.15);border-radius:999px;background:#fff;color:#1d2b33;font:600 14px Inter,system-ui,-apple-system,sans-serif;cursor:pointer";
-    sk.addEventListener("click",function(e){e.stopPropagation();close()});o.appendChild(sk);
     /* Zolang het scherm open is: geen herlaad door een nieuwe service worker en geen stille login-omweg (die wacht op __onkLdsOpen). Anders start het scherm opnieuw. */
     window.__onkLdsOpen=true;
     try{if(navigator.serviceWorker){swBlk=function(e){e.stopImmediatePropagation()};navigator.serviceWorker.addEventListener("controllerchange",swBlk)}}catch(e){}

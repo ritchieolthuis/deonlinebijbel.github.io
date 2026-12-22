@@ -24,3 +24,9 @@ export function plekIn(t, nl, en, al = '') {
   if (hoog < 7 && an) for (const p of an.split('|')) { const m = [...t.matchAll(new RegExp('(?<!\\p{L})' + p.replace(/\//g, '|') + '(?!\\p{L})', 'giu'))]; if (m.length) return m.map(x => [x.index, x[0].length]); }
   return best;
 }
+/* People: [start, length] of each mention, per verse. verses = texts of the event, names = kaart.json people[6] ("~" = only when no other name is there).
+ * not(j) = is verse j about somebody else with the same name: 0 yes, 1 only the first mention is this person, 2 only the last, undefined = every mention counts */
+export function persIn(verses, names, not = () => undefined) {
+  const zoek = l => { const k = l.map(x => [plat(x).replace(/[^a-z]/g, ''), sleutel(x)]), is = x => { const p = plat(x).replace(/[^a-z]/g, ''), q = sleutel(x); return p.length > 1 && k.some(([n, s]) => n === p || (n[0] === p[0] && Math.abs(n.length - p.length) < 2 && p.length > 3 && s.some(y => q.includes(y)))); }; return verses.map((t, j) => { const n = not(j), r = n === 0 ? [] : woorden(t).filter(w => /^\p{Lu}/u.test(w[2]) && [w[2], w[2].replace(/['’]?s?['’]?$/, '')].some(is)).map(w => [w[0], w[1]]); return n === 1 ? r.slice(0, 1) : n === 2 ? r.slice(-1) : r; }); };
+  const r = zoek(names.filter(x => x[0] !== '~')); return r.some(x => x.length) ? r : zoek(names.filter(x => x[0] === '~').map(x => x.slice(1)));
+}

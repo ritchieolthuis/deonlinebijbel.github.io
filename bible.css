@@ -4291,3 +4291,11 @@ html.onk-white-mode:not(#a):not(#b):not(#c),html.onk-white-mode:not(#a):not(#b):
 .onk-sl-rfoot{flex-wrap:wrap;gap:8px 16px}.onk-sl-rfoot .onk-plek-kies{display:contents}.onk-sl-rfoot .onk-plek-rij{order:-1;flex:0 0 100%;margin:0}.onk-sl-rfoot .onk-plek-plus{margin:0;text-align:left}
 .onk-plek-kies{margin:0 0 10px}.onk-plek-kies>.onk-plek-rij{margin:0 0 2px}.onk-plek-rij{white-space:normal}
 /*onk-melding-nieuws*/.onk-mld-ic.is-nieuws{border-radius:12px;background:#fff1bf;color:#a37a00}.onk-mld-ic.is-nieuws svg{width:22px;height:22px}
+
+/*onk-tl-titel-wit: title pill in the text is white with dark letters and the coloured dot (user, 2026-12-22)*/
+html .otl-mk{background:var(--surface,#fff);color:var(--ink,#1d2b33);border:1px solid rgba(29,43,51,.1);box-shadow:0 1px 2px rgba(29,43,51,.05),0 4px 14px rgba(29,43,51,.06)}
+html .otl-mk:hover{background:var(--paper-deep,#eaeef0)}
+
+/*onk-voorstel-wacht*/
+.onk-sl-chip.onk-sl-wait{display:inline-flex;align-items:center;gap:4px}
+.onk-sl-waitp{display:flex;align-items:center;gap:6px}
