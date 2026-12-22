@@ -22,7 +22,11 @@ done:for(var yy=y-1;yy<=y;yy++){var E=easter(yy),d24=new Date(yy,11,24),first=ad
 for(var i=0;i<P.length;i++)if(day(d)>=day(P[i][1])&&day(d)<=day(P[i][2])){key=P[i][0];break done}}}catch(e){}}
 if(v&&v!=="auto"&&F[v])key=v;R.key=key;R.bg=BG[key];
 if(v){R.forced=true;R.show=true;return R}
-try{if(sessionStorage.getItem("onk-lds-force")==="1"){sessionStorage.removeItem("onk-lds-force");R.show=true;return R}}catch(e){}if(key==="wit")return R;
+try{if(sessionStorage.getItem("onk-lds-force")==="1"){sessionStorage.removeItem("onk-lds-force");R.show=true;return R}}catch(e){}/* Beginscherm-app: altijd. Browser (Safari, Chrome, telefoon, tablet, computer): hoogstens eens per 24 uur per toestel. */
+var sa0=false;try{sa0=navigator.standalone===true||matchMedia("(display-mode:standalone)").matches}catch(e){}
+var due=true;if(!sa0){try{var last=+localStorage.getItem("onk-lds-shown")||0;due=!(last&&Date.now()-last<864e5);if(due&&sessionStorage.getItem("onk-sp-s")!=="1"&&sessionStorage.getItem("onk-lds-first")!=="1")localStorage.setItem("onk-lds-shown",String(Date.now()))}catch(e){}}
+window.__onkLdsDue=due;if(!due)return R;
+if(key==="wit")return R;
 /* Een splash per tab-sessie: in-site navigaties, vernieuwen en terug/vooruit tonen hem nooit opnieuw. */
 var nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],t=nav&&nav.type||"navigate";
 if(!nav&&performance.navigation)t=["navigate","reload","back_forward"][performance.navigation.type]||"navigate";
@@ -61,6 +65,11 @@ R.show=t==="navigate"&&first&&!same&&!sso&&!/[?#&](code|access_token|error)=/.te
     o=document.getElementById("onk-lds")||document.createElement("div"); o.id="onk-lds";
     o.style.cssText="position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100vh;height:100lvh;min-height:100%;z-index:2147483600;background:"+BG[KEY0]+";box-shadow:0 600px 0 0 "+({wit:"#29546C",advent:"#232560"}[KEY0]||BG[KEY0])+";opacity:1;transition:opacity .6s cubic-bezier(.4,0,.2,1)";
     (document.body||document.documentElement).appendChild(o);
+    /* Overslaan: wie snel een vers zoekt, is er met een tik doorheen. */
+    var sk=document.createElement("button"),skEn=false;try{skEn=localStorage.getItem("bible-locale")==="en"||/[?&](lang|locale)=en/.test(location.search)}catch(e){}
+    sk.type="button";sk.id="onk-lds-skip";sk.textContent=skEn?"Skip":"Overslaan";
+    sk.style.cssText="position:absolute;z-index:3;right:16px;top:calc(16px + env(safe-area-inset-top,0px));height:40px;padding:0 18px;border:1px solid rgba(29,43,51,.15);border-radius:999px;background:#fff;color:#1d2b33;font:600 14px Inter,system-ui,-apple-system,sans-serif;cursor:pointer";
+    sk.addEventListener("click",function(e){e.stopPropagation();close()});o.appendChild(sk);
     /* Zolang het scherm open is: geen herlaad door een nieuwe service worker en geen stille login-omweg (die wacht op __onkLdsOpen). Anders start het scherm opnieuw. */
     window.__onkLdsOpen=true;
     try{if(navigator.serviceWorker){swBlk=function(e){e.stopImmediatePropagation()};navigator.serviceWorker.addEventListener("controllerchange",swBlk)}}catch(e){}

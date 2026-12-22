@@ -10,7 +10,11 @@ done:for(var yy=y-1;yy<=y;yy++){var E=easter(yy),d24=new Date(yy,11,24),first=ad
 for(var i=0;i<P.length;i++)if(day(d)>=day(P[i][1])&&day(d)<=day(P[i][2])){key=P[i][0];break done}}}catch(e){}}
 if(v&&v!=="auto"&&F[v])key=v;R.key=key;R.bg=BG[key];
 if(v){R.forced=true;R.show=true;return R}
-try{if(sessionStorage.getItem("onk-lds-force")==="1"){sessionStorage.removeItem("onk-lds-force");R.show=true;return R}}catch(e){}if(key==="wit")return R;
+try{if(sessionStorage.getItem("onk-lds-force")==="1"){sessionStorage.removeItem("onk-lds-force");R.show=true;return R}}catch(e){}/* Beginscherm-app: altijd. Browser (Safari, Chrome, telefoon, tablet, computer): hoogstens eens per 24 uur per toestel. */
+var sa0=false;try{sa0=navigator.standalone===true||matchMedia("(display-mode:standalone)").matches}catch(e){}
+var due=true;if(!sa0){try{var last=+localStorage.getItem("onk-lds-shown")||0;due=!(last&&Date.now()-last<864e5);if(due&&sessionStorage.getItem("onk-sp-s")!=="1"&&sessionStorage.getItem("onk-lds-first")!=="1")localStorage.setItem("onk-lds-shown",String(Date.now()))}catch(e){}}
+window.__onkLdsDue=due;if(!due)return R;
+if(key==="wit")return R;
 /* Een splash per tab-sessie: in-site navigaties, vernieuwen en terug/vooruit tonen hem nooit opnieuw. */
 var nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],t=nav&&nav.type||"navigate";
 if(!nav&&performance.navigation)t=["navigate","reload","back_forward"][performance.navigation.type]||"navigate";
@@ -125,9 +129,9 @@ R.show=t==="navigate"&&first&&!same&&!sso&&!/[?#&](code|access_token|error)=/.te
         } catch (e) {}
       })();
     </script>
-    <script type="module" crossorigin src="./bible.js?v=20261222i"></script>
+    <script type="module" crossorigin src="./bible.js?v=20261222j"></script>
     <script src="./push.js?v=4" defer></script>
-    <link rel="stylesheet" crossorigin href="./bible.css?v=20261222i">
+    <link rel="stylesheet" crossorigin href="./bible.css?v=20261222j">
   <style id="onk-splash-css">
 #onk-splash{--ic:clamp(60px,17.7vmin,120px);--lg:clamp(96px,30vmin,170px);--fl:clamp(7px,2.2vmin,14px);display:none;position:fixed;top:0;left:0;right:0;bottom:0;inset:0;z-index:2147483000;background:#f4f6f7;color-scheme:light;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;-webkit-text-size-adjust:100%;animation:onk-sp-out .3s ease-in 12s forwards}
 @media (min-width:1024px) and (hover:hover) and (pointer:fine){#onk-splash{--ic:96px;--lg:150px;--fl:12px}}
@@ -164,8 +168,8 @@ R.show=t==="navigate"&&first&&!same&&!sso&&!/[?#&](code|access_token|error)=/.te
 #onk-splash .tip button{display:block;width:100%;height:44px;border-radius:999px;border:1px solid #cdd7dc;background:#eef2f4;color:#1d2b33;font:700 15px Inter,system-ui,sans-serif;cursor:pointer}
 @media (prefers-reduced-motion:reduce){#onk-splash .tip{animation-duration:.01s}}
 </style>
-<script>try{var _ss=sessionStorage.getItem('onk-sp-s');sessionStorage.setItem('onk-sp-s','1');if(!_ss||/[?&]tip=/.test(location.search)){document.documentElement.className+=' onk-sp'}}catch(e){document.documentElement.className+=' onk-sp'}</script>
-<script src="./laadscherm/onk-laadscherm.js?v=20261222c"></script>
+<script>try{var _ss=sessionStorage.getItem('onk-sp-s');sessionStorage.setItem('onk-sp-s','1');if((!_ss&&window.__onkLdsDue!==false)||/[?&]tip=/.test(location.search)){document.documentElement.className+=' onk-sp'}}catch(e){document.documentElement.className+=' onk-sp'}</script>
+<script src="./laadscherm/onk-laadscherm.js?v=20261222d"></script>
 </head>
   <body>
 <div id="onk-splash" aria-hidden="true"><img class="i" alt=""><div class="f"><small></small><img class="s" alt=""></div></div>
