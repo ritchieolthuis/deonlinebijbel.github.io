@@ -1,7 +1,7 @@
 /* De Bijbel op de kaart: every event of the site's own timeline on a 3D globe or a flat map.
  * Data: data/kaart.json (built by bron/bouw.py). Library: MapLibre GL (vendor/, BSD). Map tiles: OpenFreeMap (free, no key). */
 import * as ml from './vendor/maplibre-gl.mjs';
-import { plekIn } from './plaatsnaam.js?v=769605ce59';
+import { plekIn } from './plaatsnaam.js?v=c181be45a3';
 ml.setWorkerUrl(new URL('./vendor/maplibre-gl-worker.mjs', import.meta.url).href);
 
 /* ---------- language, storage, helpers ---------- */
@@ -82,7 +82,7 @@ function style() {
     version: 8, projection: { type: set.flat ? 'mercator' : 'globe' }, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
     sky: { 'atmosphere-blend': 0 },
     sources: {
-      land: { type: 'geojson', data: new URL('data/land.json?v=769605ce59', location.href).href },
+      land: { type: 'geojson', data: new URL('data/land.json?v=c181be45a3', location.href).href },
       ne: { type: 'raster', tiles: ['https://tiles.openfreemap.org/natural_earth/ne2sr/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 6 },
       v: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
       dem: { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 12, attribution: 'Terrain Tiles' },
@@ -304,7 +304,9 @@ async function verses(i, v) {
   return o;
 }
 const readUrl = (b, c, v) => `/${B[b][3]}/${c}/?ref=${B[b][0]}.${c}${v ? '.' + v : ''}&v=${ver}`, svUrl = (b, c, v) => readUrl(b, ...v1(b, c, v));   // readUrl: numbers of the chosen translation, svUrl: numbers of the data
-function toTimeline(i) { const e = E[i]; try { sessionStorage.setItem('onk-tl-pend', `${B[e[0]][0]}:${e[2]}:${e[3]}`); localStorage.setItem('onk-tl-on', '1'); } catch { } location.href = `/?ref=${B[e[0]][0]}.${e[6][0][0]}`; }
+/* the reader opens with the timeline beside the text, at this event (boektijdlijn.js reads onk-tl-pend) */
+function tlKlaar(i) { const e = E[i]; try { e ? sessionStorage.setItem('onk-tl-pend', `${B[e[0]][0]}:${e[2]}:${e[3]}`) : sessionStorage.removeItem('onk-tl-pend'); } catch { } }
+function toTimeline(i) { tlKlaar(i); location.href = `/?ref=${B[E[i][0]][0]}.${E[i][6][0][0]}`; }
 /* the same favourites as the timeline in the app */
 const favKey = i => `${B[E[i][0]][0]}:${E[par(i)][6][0][0]}:${E[par(i)][6][0][1]}`, favs = () => { try { return JSON.parse(ls.get('onk-tl-favs') || '[]'); } catch { return []; } };
 /* the same list as the star in the timeline and the page Bewaard; newest first */
@@ -418,7 +420,7 @@ async function verseHits(raw) {
 function search(raw) {
   IX ||= { e: E.map(e => nrm(e[4] + ' ' + e[5] + ' ' + D.groups[e[1]][0] + ' ' + D.groups[e[1]][1])), s: S.map(s => nrm(s.p.map(p => P[p][0] + ' ' + P[p][1] + ' ' + P[p][8]).join(' '))), r: D.routes.map(r => nrm(r[0] + ' ' + r[1])), m: M.map(m => nrm(m[0] + ' ' + m[1])), h: H.map(h => nrm(h[0] + ' ' + h[1])), hi: H.flatMap((h, k) => h[2].map(x => [nrm(x[0] + ' ' + x[1]), x, k])) };
   const q = nrm(raw), w = q.replace(/:/g, ' ').split(' ').filter(Boolean), hit = t => w.every(x => (' ' + t).includes(' ' + x)); let h = ''; const pr = parseRef(q);
-  if (pr) { const { b, c, v } = pr, nv = B[b][4]; let r = ''; if (c && c <= nv.length) { const y = v ? naarSv(b, c, v) : 0; if (y && y[1] <= nv[y[0] - 1]) { if (evAt(b, ...y) !== undefined) r = evsAt(b, ...y).map(i => evRow(i)).join(''); r += `<a class="regel" href="${readUrl(b, c, v)}"><span class="ic n">${ic('boek')}</span><span><b>${T('Lees', 'Read')} ${esc(bn(b))} ${c}:${v}</b><small>${T('Open dit vers in de Bijbel', 'Open this verse in the Bible')}</small></span></a>`; } else if (!v) r = byBook[b].filter(i => rg(i).some(x => x[0] === c)).map(i => evRow(i)).join(''); } if (!c) r = row(`data-b="${b}"`, ic('boek'), 'd', bn(b), cnt(byBook[b].length, 'gebeurtenis', 'gebeurtenissen', 'event', 'events')); if (r) h += `<div class="lab">${c ? esc(bn(b) + ' ' + c + (v ? ':' + v : '')) : T('Bijbelboek', 'Bible book')}</div>` + box(r); }
+  if (pr) { const { b, c, v } = pr, nv = B[b][4]; let r = ''; if (c && c <= nv.length) { const y = v ? naarSv(b, c, v) : 0; if (y && y[1] <= nv[y[0] - 1]) { if (evAt(b, ...y) !== undefined) r = evsAt(b, ...y).map(i => evRow(i)).join(''); r += `<a class="regel" data-tl="${y ? evAt(b, ...y) ?? '' : ''}" href="${readUrl(b, c, v)}"><span class="ic n">${ic('boek')}</span><span><b>${T('Lees', 'Read')} ${esc(bn(b))} ${c}:${v}</b><small>${T('Open dit vers in de Bijbel', 'Open this verse in the Bible')}</small></span></a>`; } else if (!v) r = byBook[b].filter(i => rg(i).some(x => x[0] === c)).map(i => evRow(i)).join(''); } if (!c) r = row(`data-b="${b}"`, ic('boek'), 'd', bn(b), cnt(byBook[b].length, 'gebeurtenis', 'gebeurtenissen', 'event', 'events')); if (r) h += `<div class="lab">${c ? esc(bn(b) + ' ' + c + (v ? ':' + v : '')) : T('Bijbelboek', 'Bible book')}</div>` + box(r); }
   const s = S.map((_, i) => i).filter(i => hit(IX.s[i])).sort((a, b) => S[b].ev.length - S[a].ev.length || S[b].n - S[a].n), e = E.map((_, i) => i).filter(i => hit(IX.e[i])), r = D.routes.map((_, i) => i).filter(i => hit(IX.r[i]));
   const mm = M.map((_, i) => i).filter(i => hit(IX.m[i])).sort((a, b) => M[b][5].length - M[a][5].length), hh = H.map((_, k) => k).filter(k => hit(IX.h[k])), hi = IX.hi.filter(x => hit(x[0]) && (w.length > 1 || w[0].length > 3)).filter((x, k, a) => a.findIndex(y => y[1][2][0][0] === x[1][2][0][0]) === k).slice(0, 6);
   if (mm.length) h += `<div class="lab">${T('Personen', 'People')}</div>` + box(mm.slice(0, 6).map(mRow).join(''));
@@ -499,6 +501,7 @@ function hint() { $('#hulp').innerHTML = ls.get('onk-3dkaart-hulp') ? '' : `<div
 function texts() { document.documentElement.lang = EN ? 'en' : 'nl'; document.title = T('De Bijbel op de kaart', 'The Bible on the map'); $('#titel').textContent = document.title; $('#terug').textContent = T('Naar De Bijbel Online', 'To The Bible Online'); $('.pil').setAttribute('aria-label', $('#terug').textContent); $('#open').innerHTML = ic('zoek') + `<span>${T('Zoek gebeurtenis, plaats of vers', 'Search event, place or verse')}</span>`; $('#laden p').textContent = T('De kaart wordt geladen', 'Loading the map'); right(); hint(); }
 
 const clear = () => { if (set.web && (cur >= 0 || curSite >= 0 || route)) $('[data-a=dicht]')?.click(); };
+document.addEventListener('click', ev => { const a = ev.target.closest('a[href*="?ref="]'); if (a && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey) tlKlaar(a.dataset.tl === undefined ? view.i : a.dataset.tl === '' ? -1 : +a.dataset.tl); });
 document.addEventListener('click', ev => {
   const t = ev.target.closest('button,a'); if (!t) { if (ev.target.id === 'venster') help(false); return; } const d = t.dataset;
   if (t.id === 'open') { panel(); if (!small()) $('#q').focus(); return; }
@@ -532,4 +535,4 @@ addEventListener('storage', ev => { if (ev.key === 'bible-locale' && (ev.newValu
 addEventListener('hashchange', () => ready && fromHash());
 
 document.body.classList.toggle('vlak', set.flat); night(); texts();
-load('data/kaart.json?v=769605ce59').then(d => { D = d; prep(); pins(); bar(); day(); try { start(); } catch (e) { console.error(e); $('#laden p').textContent = T('Deze browser ondersteunt de kaart niet. WebGL is vereist.', 'This browser does not support the map. WebGL is required.'); } }).catch(e => { console.error(e); $('#laden p').textContent = T('De kaart is tijdelijk niet beschikbaar.', 'The map is temporarily unavailable.'); });
+load('data/kaart.json?v=c181be45a3').then(d => { D = d; prep(); pins(); bar(); day(); try { start(); } catch (e) { console.error(e); $('#laden p').textContent = T('Deze browser ondersteunt de kaart niet. WebGL is vereist.', 'This browser does not support the map. WebGL is required.'); } }).catch(e => { console.error(e); $('#laden p').textContent = T('De kaart is tijdelijk niet beschikbaar.', 'The map is temporarily unavailable.'); });
