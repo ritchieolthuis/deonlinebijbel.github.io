@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#29546c">
+<title>De Bijbel op de kaart</title>
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="vendor/maplibre-gl.css?v=4ef79f6fc7">
+<link rel="stylesheet" href="kaart.css?v=4ef79f6fc7">
+<script src="/onk-id.js"></script>
+</head>
+<body>
+<header class="kop">
+  <a class="logo" href="/"><img src="/img/brand/bijbel-online-logo-gemini-wit.webp" alt="De Bijbel Online"></a>
+  <h1 id="titel"></h1>
+  <a class="pil" href="/"><span id="terug"></span><i><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a>
+</header>
+<main id="veld">
+  <canvas id="sterren" aria-hidden="true"></canvas>
+  <div id="gloed" aria-hidden="true"></div>
+  <div id="kaart"></div>
+  <div id="laden"><span></span><p></p></div>
+  <aside id="paneel" hidden></aside>
+  <button type="button" id="open" class="zoekknop"></button>
+  <button type="button" id="alles" data-a="alles"></button>
+  <div id="rechts" class="rechts"></div>
+  <div id="menu" class="menu" hidden></div>
+  <div id="dag"></div>
+  <div id="tip" hidden></div>
+  <div id="onder"></div>
+  <div id="hulp"></div>
+</main>
+<div id="venster" hidden></div>
+<script type="module" src="kaart.js?v=4ef79f6fc7"></script>
+</body>
+</html>

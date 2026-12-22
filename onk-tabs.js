@@ -3,6 +3,8 @@
    (scripts/onk-tabs-css/build-onk-tabs-css.py). Alleen op telefoonbreedte (tot 767 px). Wijzig je OnkTabs in bible.js, pas dit bestand dan ook aan. */
 (function () {
   if (window.__onkTabs) return; window.__onkTabs = 1;
+  /* Rij "Bijbelkaart" in Meer: 3d-interactief/koppeling.js (in de app laadt bible.js dat bestand) */
+  if (!window.__onkKaartL) { window.__onkKaartL = 1; var kt = ((document.currentScript || {}).src || '').match(/[?&]v=([A-Za-z0-9]+)/), ks = document.createElement('script'); ks.async = true; ks.src = '/3d-interactief/koppeling.js' + (kt ? '?v=' + kt[1] : ''); document.head.appendChild(ks); }
   var mq = window.matchMedia('(max-width:767px)'), nav = null, bg = null, sheet = null, view = 'main', open = false;
   function en() { try { return localStorage.getItem('bible-locale') === 'en'; } catch (e) { return false; } }
   function J(nl, e) { return en() ? e : nl; }
