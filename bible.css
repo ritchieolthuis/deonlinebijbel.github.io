@@ -4329,5 +4329,21 @@ html.onk-post nav.onk-tabbar>button.onk-tab:nth-of-type(4) .onk-tab-badge{displa
 .onk-multi-ver{height:32px;border-radius:999px;border:1px solid rgba(29,43,51,.15);background:var(--surface,#fff);color:var(--ink-soft,#29546C);font-family:Inter,system-ui,sans-serif;font-size:.75rem;font-weight:600;padding:0 8px}
 /*onk-multi-kaart*/.onk-multi-rij.onk-multi-rij{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1fr 1fr;gap:8px;align-items:stretch;min-height:104px}.onk-multi-rij.onk-multi-rij>:first-child{grid-column:1;grid-row:1/3;display:flex;align-items:center;margin:0;min-width:0;font-size:1.02rem;line-height:1.4}.onk-multi-rij.onk-multi-rij>.onk-mi{grid-column:2;width:48px;height:100%;min-height:48px}
 /*onk-knoppen-in-kaart*/.onk-multi-rij.onk-multi-rij{background:var(--surface,#fff);border:1px solid rgba(29,43,51,.15);border-radius:16px;padding:8px;box-shadow:0 2px 10px rgba(0,0,0,.05)}.onk-multi-rij.onk-multi-rij>:first-child,.onk-multi-rij.onk-multi-rij>:first-child:hover{background:transparent!important;border:0!important;box-shadow:none!important;transform:none;padding:8px 10px}
-/*onk-multi-zonder-pijltjes*/html:not(#a):not(#b):not(#c):not(#d):has(.onk-multi) :is(.onk-pijl,button[aria-label="Vorig hoofdstuk"],button[aria-label="Volgend hoofdstuk"],button[aria-label="Previous chapter"],button[aria-label="Next chapter"]){display:none!important}
+/*onk-multi-zonder-pijltjes*/html:not(#a):not(#b):not(#c):not(#d):has(.onk-multi,.onk-kol) :is(.onk-pijl,button[aria-label="Vorig hoofdstuk"],button[aria-label="Volgend hoofdstuk"],button[aria-label="Previous chapter"],button[aria-label="Next chapter"]){display:none!important}
 /*onk-laden-later: het laadrondje komt pas als laden echt lang duurt (2026-12-22)*/html.onk-js #root:empty::before,html.onk-js #root:empty::after{opacity:0}html.onk-js #root:empty::before{animation:onk-laden-later 0s linear 1.5s forwards}html.onk-js #root:empty::after{animation:onk-page-loading-spin .8s linear infinite,onk-laden-later 0s linear 1.5s forwards}@keyframes onk-laden-later{to{opacity:1}}
+/*onk-naast-past*/.onk-multi.naast{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));column-gap:14px;overflow:visible}
+.onk-multi.naast .onk-multi-kop{flex-wrap:wrap;overflow-wrap:anywhere}
+@media (max-width:640px){.onk-multi.naast>section{font-size:calc(1.35rem * var(--bible-parallel-scale,.82));line-height:1.5}.onk-multi.naast .onk-multi-kop{font-size:1.05rem!important}.onk-multi.naast .onk-multi-acties{display:flex;flex:1 1 100%;min-width:0;flex-direction:column;align-items:flex-start;gap:6px}.onk-multi.naast .onk-multi-heel{padding:9px 10px;font-size:.7rem;white-space:normal;line-height:1.25;text-align:left;max-width:100%}}
+
+/*onk-multi-titelrij*/h1:has(.onk-multi-titel){flex-wrap:wrap}.onk-multi-knoppen.onk-multi-titel{flex:none;gap:6px;margin:0 0 0 4px}.onk-multi-titel .onk-mi{width:34px;height:34px}
+/*onk-par-titel-past*/@media (max-width:640px){html .onk-multi.par h1,html [data-col] h1{font-size:clamp(1rem,5vw,1.3rem)!important;line-height:1.25!important;overflow-wrap:anywhere;hyphens:auto}}
+/*onk-multi-titelrij-smal*/@media (max-width:420px){h1:has(.onk-multi-titel){column-gap:4px}h1:has(.onk-multi-titel)>button:first-child{font-size:clamp(1rem,5.2vw,1.25rem)}.onk-multi-knoppen.onk-multi-titel{gap:4px;margin-left:0}.onk-multi-titel .onk-mi{width:30px;height:30px}}
+
+/*onk-scheiding-heel*/.onk-scheiding{position:relative}.onk-scheiding::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--onk-lijn);box-shadow:0 0 0 100vmax var(--onk-lijn);clip-path:inset(0 -100vmax)}.onk-multi.naast .onk-scheiding::before{display:none}
+
+/*onk-inf-parallel*/.onk-inf-par+.onk-inf-par{margin-top:2.25rem;padding-top:1.25rem}.onk-inf-par+.onk-inf-par .onk-par-kop{display:none}
+
+
+/*onk-kies*/.onk-kies-ver{position:relative;min-width:0;gap:4px}.onk-kies-ver>select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
+/*onk-kies-kol*/html body .onk-par-kop button.onk-par-ver>span{min-width:0}.onk-pk-toon{margin-top:6px}.onk-kol>div+div{margin-top:1.5rem}
+.onk-kol .onk-par-kop button.onk-par-ver{overflow:hidden}
