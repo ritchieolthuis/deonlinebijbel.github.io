@@ -2693,7 +2693,7 @@ function zoekpagina(){
        ook als de gebruiker geen vraagwoord of vraagteken typt. */
     /* Standaard zoek je verzen en boeken: een los woord of een boeknaam ('mattheus') geeft gewoon boeken en verzen. Het vraag-antwoord komt pas bij een zin, een vraagwoord of een vraagteken. */
     var kaal=!!q&&/^\S+$/.test(q)&&!/\?$/.test(q)&&!FQ[q]&&!QWORD.test(q);
-    var forceQ=new URLSearchParams(location.search).get('t')==='q';var vraag=!!q&&(forceQ||(!kaal&&!(tab&&tab.classList.contains('on'))&&(!!fixed||FQ[q]||QWORD.test(q)||/\?$/.test(q))&&(!!fixed||!!naamUit(q)||content(q).length>0||INBOEK.test(norm(q)))));
+    var forceQ=new URLSearchParams(location.search).get('t')==='q';var vraag=!!q&&!(window.__onkIsRef&&window.__onkIsRef(q))&&(forceQ||(!kaal&&!(tab&&tab.classList.contains('on'))&&(!!fixed||FQ[q]||QWORD.test(q)||/\?$/.test(q))&&(!!fixed||!!naamUit(q)||content(q).length>0||INBOEK.test(norm(q)))));
     var key=vraag?q+'|'+versie()+'|'+isEn():'';
     /* Een aangehaalde tekst zonder vraagwoord ("Tot hem echter die niet werkt"): kijken of de woorden samen in een vers staan; zo ja, dan is het een vraag naar dat vers. */
     if(!vraag&&q&&!PR[q]&&q.split(/\s+/).length>=4){PR[q]=1;load().then(function(D){if(citaat(D,q)){FQ[q]=1;last=null;toon();}}).catch(function(){});}

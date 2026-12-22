@@ -269,8 +269,9 @@ html.onk-white-mode .tab.on,html.onk-white-mode .sorteer button.on{background:#f
 html.onk-white-mode .tabs{background:#eef2f4!important}
 @media (display-mode:standalone) and (pointer:coarse){html.onk-white-mode::before{background:#fff!important;background-image:none!important}}
 </style>
-<link rel="stylesheet" href="/onk-tabs.css?v=20261222p">
-<link rel="icon" type="image/png" sizes="512x512" href="/icon.png?v=bijbel6"><link rel="shortcut icon" type="image/png" href="/icon.png?v=bijbel6"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=bijbel6"></head>
+<link rel="stylesheet" href="/onk-tabs.css?v=20261222s">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon.png?v=bijbel6"><link rel="shortcut icon" type="image/png" href="/icon.png?v=bijbel6"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=bijbel6"><style>.onk-multi-rij{display:flex;align-items:center;gap:8px}.onk-multi-rij>.top-res{flex:1;min-width:0}.onk-mi{flex:none;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:10px;border:1px solid rgba(29,43,51,.15);background:#fff;color:#29546C}.onk-mi svg{display:block}.onk-mi:hover{background:#eaeef0}/*onk-multi-kaart*/.onk-multi-rij.onk-multi-rij{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1fr 1fr;gap:8px;align-items:stretch;min-height:104px}.onk-multi-rij.onk-multi-rij>:first-child{grid-column:1;grid-row:1/3;display:flex;align-items:center;margin:0;min-width:0;font-size:1.02rem;line-height:1.4}.onk-multi-rij.onk-multi-rij>.onk-mi{grid-column:2;width:48px;height:100%;min-height:48px}.onk-multi-rij.onk-multi-rij{margin-bottom:12px}.onk-multi-rij.onk-multi-rij{background:var(--surface,#fff);border:1px solid rgba(29,43,51,.15);border-radius:16px;padding:8px;box-shadow:0 2px 10px rgba(0,0,0,.05)}.onk-multi-rij.onk-multi-rij>:first-child,.onk-multi-rij.onk-multi-rij>:first-child:hover{background:transparent!important;border:0!important;box-shadow:none!important;transform:none;padding:8px 10px}</style>
+</head>
 <body>
 <header>
   <div class="top">
@@ -450,13 +451,14 @@ html.onk-white-mode .tabs{background:#eef2f4!important}
     var exact=-1,pref=[];
     DATA.forEach(function(b,bi){boekNamen(bi).forEach(function(n){if(n===q||(q.length>=3&&vc(n)===vc(q)))exact=bi;else if(q.length>=3&&(boekNaamBij(q,n)||vc(n).indexOf(vc(q))===0)&&pref.indexOf(bi)<0)pref.push(bi);});});
     if(exact>=0)return exact;
-    return pref.length===1?pref[0]:-1;
+    if(pref.length===1)return pref[0];
+    var tl2=[];DATA.forEach(function(b,bi){boekNamen(bi).concat((EN_ALIAS[b.code]||[]).map(norm)).forEach(function(n){tl2.push({n:n,code:b.code,i:bi})})});return onkTypo(q,tl2);
   }
   // "john 3:16", "Johannes 3 vers 16", "1 cor 13", "ps 23.1" -> {bi,ci,vi}
   function parseRef(q){
     /* Ruwe tekst met : ; . , en streepjes, zodat 4:4-5, 4;4-5, 4.4 en 5 en 4 4 5 allemaal werken (één oplopend bereik). */
-    var n=String(q).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
-    n=n.replace(/\b(vers|verse|vs|v|hoofdstuk|hfst|chapter|ch)\b/g,' ').replace(/[!?()\[\]"'“”‘’]/g,' ').replace(/\s+/g,' ').trim();
+    var n=onkNorm(q).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+    n=n.replace(/\b(vers|verse|vs|v|hoofdstuk|hfst|chapter|ch)\b/g,' ').replace(/[!?()\[\]"'“”‘’]/g,' ').replace(/\s+/g,' ').trim().replace(/^((?:[123] ?)?[a-z]+(?: [a-z]+)*) (\d+) ?[-\u2013\u2014] ?(\d+)$/,'$1 1 $2-$3')/*boek 1-15 = hoofdstuk 1*/;
     var m=/^((?:[123]|i{1,3}) ?[a-z]+(?: [a-z]+)*|[a-z]+(?: [a-z]+)*) (\d+)(.*)$/.exec(n);
     if(!m)return null;
     var rest=m[3].trim(),nums=[];
@@ -469,12 +471,37 @@ html.onk-white-mode .tabs{background:#eef2f4!important}
     if(vi&&(vi<1||ve<vi||ve>bd.chapters[ci-1].v.length))return {invalid:true,bi:bi,ci:ci,vi:vi};
     return {bi:bi,ci:ci,vi:vi,ve:ve};
   }
+  function onkTypo(q,lijst,streng){/* tikfout in een boeknaam: jhon, hjon, jonh = john. Alleen als er geen gewone treffer is. */
+    var dg=/^([123]) ?/,d=(dg.exec(q)||[])[1]||'',w=q.replace(dg,'');if(w.length<3||/^(wat|wie|dag|jaar|week|top|deel|vers|het|een|the|who|day)$/.test(w))return -1;
+    function dist(a,b){var m=[],i,j;for(i=0;i<=a.length;i++)m[i]=[i];for(j=0;j<=b.length;j++)m[0][j]=j;for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++){m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])m[i][j]=Math.min(m[i][j],m[i-2][j-2]+1)}return m[a.length][b.length]}
+    var pop=['JHN','1JN','MAT','PSA','ROM','GEN','LUK','MRK','ACT','1CO','EPH','PHP','HEB','ISA','REV','PRO','EXO'],best=-1,score=99,rank=99;
+    lijst.forEach(function(x){var n=x.n.replace(dg,''),nd=(dg.exec(x.n)||[])[1]||'';if(nd!==d||n.length<3)return;var an=w.split('').sort().join('')===n.split('').sort().join(''),s=dist(w,n);if(streng&&!an&&w.length<5)return;if(an&&w.length>=4)s=Math.min(s,1);else if(n[0]!==w[0])return;if(s>(w.length>=6?2:1))return;var r=pop.indexOf(x.code);if(r<0)r=50;if(s<score||(s===score&&r<rank)){score=s;rank=r;best=x.i}});return best}
+  function onkVrij(q){/* losse schrijfwijzen: mattjeus, joh., ps23, 1v10, eerste korintiers, "john 1-1;10" */
+    var A={gen:'genesis',ex:'exodus',exo:'exodus',lev:'leviticus',num:'numeri',deut:'deuteronomium',dt:'deuteronomium',joz:'jozua',richt:'rechters',levictus:'leviticus',salm:'psalm',salmen:'psalm',isaja:'jesaja',mathijs:'mattheus',korinte:'korinthiers',korinthe:'korinthiers',corinthe:'korinthiers',tessalonika:'thessalonicenzen',thessalonika:'thessalonicenzen',richteren:'rechters',sam:'samuel',kon:'koningen',kron:'kronieken',neh:'nehemia',est:'esther',ps:'psalm',psa:'psalm',spr:'spreuken',pred:'prediker',hoogl:'hooglied',jes:'jesaja',jer:'jeremia',klaagl:'klaagliederen',ezech:'ezechiel',ez:'ezechiel',dan:'daniel',hos:'hosea',obad:'obadja',mi:'micha',mic:'micha',nah:'nahum',hab:'habakuk',zef:'zefanja',hag:'haggai',zach:'zacharia',mal:'maleachi',mat:'mattheus',matt:'mattheus',mt:'mattheus',mtt:'mattheus',mr:'markus',mrk:'markus',mk:'markus',marc:'markus',lk:'lucas',luc:'lucas',luk:'lucas',joh:'johannes',jn:'johannes',jhn:'johannes',hand:'handelingen',hnd:'handelingen',rom:'romeinen',kor:'korinthiers',cor:'korinthiers',gal:'galaten',ef:'efeziers',fil:'filippenzen',filp:'filippenzen',kol:'kolossenzen',col:'kolossenzen',thess:'thessalonicenzen',tess:'thessalonicenzen',tim:'timotheus',tit:'titus',filem:'filemon',hebr:'hebreeen',heb:'hebreeen',jak:'jakobus',petr:'petrus',pet:'petrus',jud:'judas',openb:'openbaring',opb:'openbaring',rev:'openbaring'};
+    return String(q)
+    .replace(/(^|[\s,;&+\/|])(?:eerste|1ste|1e|first|1st)\s+(?=[a-z]{2})/gi,'$11 ').replace(/(^|[\s,;&+\/|])(?:tweede|2de|2e|second|2nd)\s+(?=[a-z]{2})/gi,'$12 ').replace(/(^|[\s,;&+\/|])(?:derde|3de|3e|third|3rd)\s+(?=[a-z]{2})/gi,'$13 ')
+    .replace(/(\d)\s*(en|and)\b(?=\s*(?:\d|[a-z]{2}))/gi,'$1 $2 ')
+    .replace(/([a-z\u00c0-\u024f]{2,})\.?(?=\d)/gi,'$1 ')
+    .replace(/(\d)\s*v\s*(?=\d)/gi,'$1:').replace(/(\d)\.(?=\d)/g,'$1:')
+    .replace(/([a-z\u00c0-\u024f]+)\.?(?=\s*\d)/gi,function(m,w){var v=A[w.toLowerCase()];return v||m})
+    .replace(/(([a-z\u00c0-\u024f]+)\s*(\d+):\d+)\s*[-\u2013\u2014]\s*\2\s*\3:(?=\d)/gi,'$1-')
+    .replace(/([a-z\u00c0-\u024f]\s*)(\d+)\s*[-\u2013\u2014]\s*(\d+)(?=\s*[,;]\s*\d)/gi,function(m,b,c,v){return +v<=+c?b+c+':'+v:m})
+    .replace(/([a-z\u00c0-\u024f]{2,}) (\d+) (\d+) (\d+)(?=\s*(?:$|[,;&]|\ben\b))/gi,function(m,b,c,a,z){return +z>+a?b+' '+c+':'+a+'-'+z:m})}
+  function onkNorm(q){/* "t/m", "tm", "tot (en met)", "to" = reeks; "1 vers 3" = 1:3 */return onkVrij(q).replace(/([,;])\s*(?:verzen|verses|verse|vers|vs)\b\.?\s*(?=\d)/gi,'$1 ').replace(/(\d)\s*(?:t\s*\/\s*m|t\.m\.|\btm\b|\btot\s+en\s+met\b|\btot\b|\bthrough\b|\bthru\b|\bto\b)\s*(?=\d)/gi,'$1-').replace(/(\d)\s*\b(?:verzen|verses|verse|vers|vs)\b\.?\s*(?=\d)/gi,'$1:').replace(/[\u2013\u2014]/g,'-')}
+  function onkSpatie(p,one){/* "john 8 matt 4" = twee gedeelten: splits na een getal als er een echt boek met nummer volgt */
+    var out=[];p.forEach(function(s){for(var guard=0;guard<50;guard++){var re=/\d\s+/g,m,cut=-1;while((m=re.exec(s))){var left=s.slice(0,m.index+1),rest=s.slice(m.index+m[0].length),b=/^(?:[123]\s*)?(?!(?:vers|verzen|verse|verses|vs|hoofdstuk|hfst|chapter|ch|tm|tot|en|and)\b)[a-z\u00c0-\u024f]{2,}(?:\s+[a-z\u00c0-\u024f]+){0,2}\.?\s*\d+/i.exec(rest);if(b&&/[a-z\u00c0-\u024f]{2,}.*\d/i.test(left)&&one(b[0])){cut=m.index+1;break}}if(cut<0)break;out.push(s.slice(0,cut).trim());s=s.slice(cut).trim()}out.push(s)});return out}
+  function onkList(s,one){var m=/^(.*?[^\d\s,:;.\-])\s*(?:(\d+)\s*[:;]\s*)?(\d+(?:\s*[-\u2013\u2014]\s*\d+)?(?:\s*[,;]\s*\d+(?:\s*[-\u2013\u2014]\s*\d+)?)+)$/.exec(s);if(!m)return one(s);var vs=[],parts=m[3].split(/[,;]/);for(var i=0;i<parts.length;i++){var ab=parts[i].split(/[-\u2013\u2014]/).map(Number),a=ab[0],z=ab.length>1?ab[1]:a;if(!a||z<a||(vs.length&&a<=vs[vs.length-1]))return one(s);for(var v=a;v<=z&&v<200;v++)vs.push(v)}if(!m[2]&&parts.length<3)return one(s);var r=one(m[1]+' '+(m[2]||1)+':'+vs[0]);if(!r||!r.vi)return null;r.vi=vs[0];r.ve=vs[vs.length-1];if(r.ve-r.vi+1!==vs.length)r.vs=vs;return r}
+  function onkMultiRef(q,one){var p=onkNorm(q).split(/\s*(?:&|\+|\/|\||\ben\b|\band\b|[,;](?=\s*(?:[123]\s*)?(?!vers|verse|vs\b|hoofdstuk|hfst|chapter|ch\b|tm\b|tot\b|en\b|and\b)[a-z\u00c0-\u024f]{2,}))\s*/i)/*komma voor een boek = en*/.map(function(x){return x.trim()}).filter(Boolean);if(!p.length)return null;p=onkSpatie(p,one);var out=[],bk='',last=null;for(var i=0;i<p.length;i++){var s=p[i],los=/^\d+(\s*[,;]\s*\d+)*$/.test(s);if(/^\d+(\s*[-\u2013\u2014]\s*\d+)?(\s*[,;]\s*\d+(\s*[-\u2013\u2014]\s*\d+)?)*$/.test(s)){if(!last)return null;s=bk+' '+(last.vi?last.ci+':':'')+s}else if(/^\d+\s*[:.;,]\s*\d[\d\s\-\u2013\u2014]*$/.test(s)){if(!last)return null;s=bk+' '+s}var r=onkList(s,one);if(!r)return null;bk=s.replace(/\s*\d+(\s*[:.;,\s\-\u2013\u2014]\s*\d*)*\s*$/,'');if(los&&last&&last.vi&&r.vi&&last.code===r.code&&last.ci===r.ci){var set=[];[last,r].forEach(function(o){var l=o.vs;if(!l){l=[];for(var v=o.vi;v<=o.ve;v++)l.push(v)}l.forEach(function(v){if(set.indexOf(v)<0)set.push(v)})});set.sort(function(a,b){return a-b});last.vi=set[0];last.ve=set[set.length-1];if(last.ve-last.vi+1!==set.length)last.vs=set;else delete last.vs}else if(last&&last.code===r.code&&last.ci===r.ci&&!last.vs&&!r.vs&&last.vi&&r.vi&&r.vi>=last.vi&&r.vi<=last.ve+1){last.ve=Math.max(last.ve,r.ve)}else{out.push(r);last=r}}return out}
+  function onkMultiId(r){if(r.vs)return r.code+'.'+r.ci+'.'+r.vs.join('_');return r.code+'.'+r.ci+(r.vi?'.'+r.vi+(r.ve>r.vi?'-'+r.ve:''):'')}
+  /* een geldige verwijzing is nooit een vraag (vragen.js vraagt dit na) */
+  window.__onkIsRef=function(q){if(!DATA)return null;var one=function(x){var r=parseRef(x);return r&&!r.invalid?{code:DATA[r.bi].code,bi:r.bi,ci:r.ci,vi:r.vi,ve:r.ve}:null;};var m=onkMultiRef(q,one);return m&&m.length?m.map(onkMultiId):null;};
   function boekenVoor(q){
     var qn=norm(q); if(!qn)return [];
     var out=[];
     DATA.forEach(function(b,bi){
       if(boekNamen(bi).some(function(n){n=zn(n,qn);return n.indexOf(qn)===0||vc(n).indexOf(vc(qn))===0||boekNaamBij(qn,n);}))out.push(bi);
     });
+    if(!out.length&&qn.length>=4){var tl3=[];DATA.forEach(function(b,bi){boekNamen(bi).concat((EN_ALIAS[b.code]||[]).map(norm)).forEach(function(n){tl3.push({n:n,code:b.code,i:bi})})});var ti=onkTypo(qn,tl3,true);if(ti>=0)out.push(ti);}
     return out;
   }
   /* Gebruik dezelfde boekgerichte afhandeling als het suggestievenster: genummerde prefixes,
@@ -657,6 +684,21 @@ html.onk-white-mode .tabs{background:#eef2f4!important}
     if(!q.trim()){
       sam.textContent=T('Kies een boek of typ een zoekwoord.','Choose a book or type a search word.');
       topBlok.innerHTML='';lijstEl.innerHTML='';document.getElementById('versRij').hidden=true;meer.hidden=true;leeg.hidden=true;bk.innerHTML=bladerHtml();
+      return;
+    }
+    var multi=onkMultiRef(q,function(x){var r=parseRef(x);return r&&!r.invalid?{code:DATA[r.bi].code,bi:r.bi,ci:r.ci,vi:r.vi,ve:r.ve}:null;});
+    if(multi&&(multi.length>1||multi[0].vs)){
+      var lab=function(x){return DATA[x.bi].name+' '+x.ci+(x.vs?':'+x.vs.join(', '):x.vi?':'+x.vi+(x.ve>x.vi?'-'+x.ve:''):'');};
+      var f0=multi[0],n0=f0.vi?f0:{code:f0.code,ci:f0.ci,vi:1,ve:DATA[f0.bi].chapters[f0.ci-1].v.length};
+      var alles=multi.map(lab).join(T(' en ',' and '));
+      sam.innerHTML=T('Gevonden: ','Found: ')+'<b>'+esc(alles)+'</b>';
+      filt.innerHTML='';leeg.hidden=true;bk.innerHTML='';meer.hidden=true;lijstEl.innerHTML='';document.getElementById('versRij').hidden=true;
+      var mu='/'+BOEKSLUG[f0.bi]+'/'+f0.ci+'/?ref='+onkMultiId(n0)+(multi.length>1?'&ook='+multi.slice(1).map(onkMultiId).join(','):'')+'&v='+VERSEN_TOON;
+      var mk=function(href,txt,ic){return '<a class="onk-mi" href="'+href+'" aria-label="'+txt+'" title="'+txt+'">'+ic+'</a>';};
+      var mh='<p class="kop met-ico">'+ikoon('top')+T('Top resultaat','Top result')+'</p><div class="onk-multi-rij"><a class="top-res" href="'+mu+'"><div class="ref">'+esc(alles)+'</div></a>'+mk(mu,T('Onder elkaar openen','Open one below the other'),'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/></svg>')+mk(mu+'&naast=1',T('Naast elkaar openen','Open side by side'),'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="16" rx="1.5"/><rect x="14" y="4" width="6" height="16" rx="1.5"/></svg>')+'</div>';
+      multi.forEach(function(x){if(!x.vi)return;VERSEN.filter(function(v){return v.bi===x.bi&&v.ci===x.ci&&v.vi>=x.vi&&v.vi<=x.ve&&(!x.vs||x.vs.indexOf(v.vi)>=0);}).forEach(function(v){mh+='<a class="top-res" href="'+vHref(v)+'"><div class="ref">'+esc(v.ref)+'</div><div class="tekst">'+esc(v.tekst)+'</div></a>';});});
+      topBlok.innerHTML=mh;
+      var tbm=document.getElementById('titelBlok');if(tbm)tbm.innerHTML='';
       return;
     }
     var rf=parseRef(q);
@@ -934,7 +976,7 @@ html.onk-white-mode .tabs{background:#eef2f4!important}
   /* vergrootglas links in de balk: focus de balk */
   var ic=f.querySelector('svg');if(ic){ic.style.cursor='text';ic.addEventListener('click',function(){q.focus();});}
 }catch(err){}})();</script>
-<script src="/onk-tabs.js?v=20261222p"></script>
-<script id="onk-vraag-lader">(function(){var s=document.createElement('script');s.src='/vragen/vragen.js?v=q20261222b';document.body.appendChild(s);})();</script>
+<script src="/onk-tabs.js?v=20261222s"></script>
+<script id="onk-vraag-lader">(function(){var s=document.createElement('script');s.src='/vragen/vragen.js?v=q20261222c';document.body.appendChild(s);})();</script>
 </body>
 </html>

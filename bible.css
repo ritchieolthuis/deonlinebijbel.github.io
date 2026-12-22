@@ -2775,7 +2775,7 @@ html:not(#a):not(#b):not(#c) .relative.z-\[15\].flex.flex-none.items-center.gap-
 }
 /* Telefoon: zodra het vergrootglas aan staat is de Genesis-balk meteen weg (geen tekst die door het zoekveld heen loopt), zonder te wachten op script. */
 @media (max-width:479px){
-html:not(#a):not(#b):not(#c) div.relative.z-10.flex:has(> .library-scroll):has(.library-scroll>button[aria-pressed="true"]:not([data-otl])) .library-scroll>div:first-child{opacity:0!important;visibility:hidden!important;transition:none!important}
+/*boekknop blijft zichtbaar bij parallel (2026-12-22)*/
 }
 /* Telefoon: het vergrootglas staat al in de kop, dus geen tweede vergrootglas in het typveld; meer ruimte voor de tekst. */
 @media (max-width:479px){
@@ -4305,3 +4305,29 @@ html .otl-mk:hover{background:var(--paper-deep,#eaeef0)}
 html.onk-post nav.onk-tabbar>button.onk-tab:nth-of-type(4) .onk-tab-ic{position:relative}
 html.onk-post nav.onk-tabbar>button.onk-tab:nth-of-type(4) .onk-tab-ic::after{content:"";position:absolute;top:-3px;right:-5px;width:9px;height:9px;border-radius:999px;background:#e05263;box-shadow:0 0 0 2px var(--surface,#fff)}
 html.onk-post nav.onk-tabbar>button.onk-tab:nth-of-type(4) .onk-tab-badge{display:none}
+
+/*onk-meerdere-gedeeltes*/
+.onk-multi-knoppen{display:flex;justify-content:flex-end;gap:8px;margin-bottom:.5rem;white-space:normal}
+.onk-mi{flex:none;display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;border:1px solid rgba(29,43,51,.15);background:var(--surface,#fff);color:var(--ink-soft,#29546C)}
+.onk-mi svg{display:block}
+.onk-mi:hover{background:var(--paper-deep,#eaeef0)}
+.onk-mi.on{background:var(--terracotta,#29546C);border-color:var(--terracotta,#29546C);color:#fff}
+.onk-multi.naast{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min(16rem,82%),1fr);gap:1.25rem;align-items:start;overflow-x:auto;white-space:normal}
+.onk-multi.naast>section{min-width:0;white-space:pre-line}
+.onk-multi.naast .onk-multi-kop{margin-top:0!important;padding-top:0!important;border-top:0!important}
+.onk-multi-rij{display:flex;align-items:center;gap:8px;padding-right:10px}
+.onk-multi-rij>.onk-s{flex:1;min-width:0}
+.onk-multi.par>section{white-space:normal;min-width:0}
+.onk-multi.par h1{white-space:normal!important;overflow:visible!important}
+.onk-multi.par>section+section{margin-top:2.25rem;padding-top:1.25rem;border-top:1px solid rgba(29,43,51,.15)}
+.onk-multi.par>section>div{max-width:none!important}
+@media (max-width:640px){[data-col] h1{white-space:normal!important;overflow:visible!important}}
+.onk-multi-heel{flex:none;border:0;border-radius:999px;background:var(--surface,#fff);color:var(--ink-soft,#29546C);font-family:Inter,system-ui,sans-serif;font-size:.75rem;font-weight:600;line-height:1;padding:9px 14px;box-shadow:0 1px 2px rgba(0,0,0,.08);white-space:nowrap}
+.onk-multi-heel:hover{background:var(--paper-deep,#eaeef0)}
+.onk-multi-heelrij{display:flex;justify-content:flex-end;width:100%;margin:0 auto .5rem;padding:0 1rem}
+.onk-multi-acties{display:inline-flex;align-items:center;gap:8px;flex:none}
+.onk-multi-ver{height:32px;border-radius:999px;border:1px solid rgba(29,43,51,.15);background:var(--surface,#fff);color:var(--ink-soft,#29546C);font-family:Inter,system-ui,sans-serif;font-size:.75rem;font-weight:600;padding:0 8px}
+/*onk-multi-kaart*/.onk-multi-rij.onk-multi-rij{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1fr 1fr;gap:8px;align-items:stretch;min-height:104px}.onk-multi-rij.onk-multi-rij>:first-child{grid-column:1;grid-row:1/3;display:flex;align-items:center;margin:0;min-width:0;font-size:1.02rem;line-height:1.4}.onk-multi-rij.onk-multi-rij>.onk-mi{grid-column:2;width:48px;height:100%;min-height:48px}
+/*onk-knoppen-in-kaart*/.onk-multi-rij.onk-multi-rij{background:var(--surface,#fff);border:1px solid rgba(29,43,51,.15);border-radius:16px;padding:8px;box-shadow:0 2px 10px rgba(0,0,0,.05)}.onk-multi-rij.onk-multi-rij>:first-child,.onk-multi-rij.onk-multi-rij>:first-child:hover{background:transparent!important;border:0!important;box-shadow:none!important;transform:none;padding:8px 10px}
+/*onk-multi-zonder-pijltjes*/html:not(#a):not(#b):not(#c):not(#d):has(.onk-multi) :is(.onk-pijl,button[aria-label="Vorig hoofdstuk"],button[aria-label="Volgend hoofdstuk"],button[aria-label="Previous chapter"],button[aria-label="Next chapter"]){display:none!important}
+/*onk-laden-later: het laadrondje komt pas als laden echt lang duurt (2026-12-22)*/html.onk-js #root:empty::before,html.onk-js #root:empty::after{opacity:0}html.onk-js #root:empty::before{animation:onk-laden-later 0s linear 1.5s forwards}html.onk-js #root:empty::after{animation:onk-page-loading-spin .8s linear infinite,onk-laden-later 0s linear 1.5s forwards}@keyframes onk-laden-later{to{opacity:1}}
