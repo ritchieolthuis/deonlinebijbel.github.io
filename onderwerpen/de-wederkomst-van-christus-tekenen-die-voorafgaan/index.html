@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=The%20second%20coming%20of%20Christ%3A%20the%20signs%20that%20precede%20it");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=The%20second%20coming%20of%20Christ%3A%20the%20signs%20that%20precede%20it");
     }
   }catch(e){}
 })();

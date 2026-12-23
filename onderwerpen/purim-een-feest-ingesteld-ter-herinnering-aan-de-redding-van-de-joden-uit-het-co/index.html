@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Purim%3A%20a%20feast%20to%20remember%20the%20rescue%20of%20the%20Jews%20from%20Haman's%20plot");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Purim%3A%20a%20feast%20to%20remember%20the%20rescue%20of%20the%20Jews%20from%20Haman's%20plot");
     }
   }catch(e){}
 })();

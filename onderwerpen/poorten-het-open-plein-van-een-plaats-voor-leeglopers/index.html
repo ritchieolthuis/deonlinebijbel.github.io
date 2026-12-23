@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Gates%3A%20the%20open%20square%20by%20the%20gate%20(a%20place%20for%20idlers)");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Gates%3A%20the%20open%20square%20by%20the%20gate%20(a%20place%20for%20idlers)");
     }
   }catch(e){}
 })();

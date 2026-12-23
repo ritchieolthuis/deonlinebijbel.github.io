@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=First%20fruits%20are%20the%20first%20of%20the%20fruit%20grain%20oil%20wine%20and%20wool");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=First%20fruits%20are%20the%20first%20of%20the%20fruit%20grain%20oil%20wine%20and%20wool");
     }
   }catch(e){}
 })();

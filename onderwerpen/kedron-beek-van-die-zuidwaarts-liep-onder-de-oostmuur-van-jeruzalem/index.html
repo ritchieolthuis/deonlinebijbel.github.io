@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=The%20Kidron%20is%20a%20brook%20that%20ran%20along%20the%20east%20wall%20of%20Jerusalem");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=The%20Kidron%20is%20a%20brook%20that%20ran%20along%20the%20east%20wall%20of%20Jerusalem");
     }
   }catch(e){}
 })();

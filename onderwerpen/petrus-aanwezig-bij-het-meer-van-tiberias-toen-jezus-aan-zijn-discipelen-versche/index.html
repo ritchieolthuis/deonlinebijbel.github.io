@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Peter%20at%20the%20Sea%20of%20Tiberias%3B%20commissioned%20to%20feed%20Christ's%20flock");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Peter%20at%20the%20Sea%20of%20Tiberias%3B%20commissioned%20to%20feed%20Christ's%20flock");
     }
   }catch(e){}
 })();

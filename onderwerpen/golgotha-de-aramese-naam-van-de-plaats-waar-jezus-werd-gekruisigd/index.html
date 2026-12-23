@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Golgotha%20is%20the%20Aramaic%20name%20of%20the%20place%20of%20the%20crucifixion");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Golgotha%20is%20the%20Aramaic%20name%20of%20the%20place%20of%20the%20crucifixion");
     }
   }catch(e){}
 })();

@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Israel's%20journey%20to%20Moab%3A%20the%20Midianites%20destroyed%20and%20Balaam%20killed");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Israel's%20journey%20to%20Moab%3A%20the%20Midianites%20destroyed%20and%20Balaam%20killed");
     }
   }catch(e){}
 })();

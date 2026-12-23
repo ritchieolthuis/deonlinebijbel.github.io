@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Zion%20is%20the%20place%20of%20the%20forms%20and%20assemblies%20of%20Israelite%20worship");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Zion%20is%20the%20place%20of%20the%20forms%20and%20assemblies%20of%20Israelite%20worship");
     }
   }catch(e){}
 })();

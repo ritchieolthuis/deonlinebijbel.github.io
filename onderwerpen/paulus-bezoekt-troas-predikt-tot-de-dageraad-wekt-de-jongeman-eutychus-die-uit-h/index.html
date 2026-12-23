@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Paul%20in%20Troas%3A%20he%20raises%20the%20young%20man%20Eutychus%20who%20fell%20from%20a%20window");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Paul%20in%20Troas%3A%20he%20raises%20the%20young%20man%20Eutychus%20who%20fell%20from%20a%20window");
     }
   }catch(e){}
 })();

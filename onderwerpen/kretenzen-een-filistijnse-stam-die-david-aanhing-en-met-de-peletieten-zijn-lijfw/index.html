@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=The%20Cherethites%20are%20a%20Philistine%20tribe%20loyal%20to%20David%20who%20with%20the%20Pelethites%20formed%20his%20bodyguard");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=The%20Cherethites%20are%20a%20Philistine%20tribe%20loyal%20to%20David%20who%20with%20the%20Pelethites%20formed%20his%20bodyguard");
     }
   }catch(e){}
 })();

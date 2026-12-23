@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=The%20land%20of%20Canaan%20was%20divided%20by%20Joshua%20Eleazar%20and%20a%20prince%20from%20each%20tribe");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=The%20land%20of%20Canaan%20was%20divided%20by%20Joshua%20Eleazar%20and%20a%20prince%20from%20each%20tribe");
     }
   }catch(e){}
 })();

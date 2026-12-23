@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Vashti%20(put%20away%20for%20refusing%20to%20appear%20at%20a%20royal%20banquet)");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Vashti%20(put%20away%20for%20refusing%20to%20appear%20at%20a%20royal%20banquet)");
     }
   }catch(e){}
 })();

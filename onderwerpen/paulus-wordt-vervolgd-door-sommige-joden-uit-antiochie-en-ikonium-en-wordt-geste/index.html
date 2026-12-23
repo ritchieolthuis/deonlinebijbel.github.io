@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Paul%20is%20persecuted%20by%20Jews%20from%20Antioch%20and%20Iconium%20and%20stoned");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Paul%20is%20persecuted%20by%20Jews%20from%20Antioch%20and%20Iconium%20and%20stoned");
     }
   }catch(e){}
 })();

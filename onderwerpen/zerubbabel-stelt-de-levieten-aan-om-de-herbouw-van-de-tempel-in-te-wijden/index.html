@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Zerubbabel%20appoints%20the%20Levites%20to%20dedicate%20the%20rebuilt%20temple");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Zerubbabel%20appoints%20the%20Levites%20to%20dedicate%20the%20rebuilt%20temple");
     }
   }catch(e){}
 })();

@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=The%20Shunammite%20woman%20(who%20hosted%20Elisha%3B%20Elisha%20raised%20her%20son)");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=The%20Shunammite%20woman%20(who%20hosted%20Elisha%3B%20Elisha%20raised%20her%20son)");
     }
   }catch(e){}
 })();

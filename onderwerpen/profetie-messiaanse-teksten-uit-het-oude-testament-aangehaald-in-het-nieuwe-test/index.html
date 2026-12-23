@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Prophecy%3A%20Messianic%20texts%20from%20the%20Old%20Testament%20quoted%20in%20the%20New");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Prophecy%3A%20Messianic%20texts%20from%20the%20Old%20Testament%20quoted%20in%20the%20New");
     }
   }catch(e){}
 })();

@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=The%20ephod%20is%20a%20sacred%20garment%20worn%20by%20the%20high%20priest%20and%20its%20making");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=The%20ephod%20is%20a%20sacred%20garment%20worn%20by%20the%20high%20priest%20and%20its%20making");
     }
   }catch(e){}
 })();

@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Miletus%3A%20Paul%20sends%20for%20the%20elders%20of%20Ephesus%20and%20speaks%20to%20them");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Miletus%3A%20Paul%20sends%20for%20the%20elders%20of%20Ephesus%20and%20speaks%20to%20them");
     }
   }catch(e){}
 })();

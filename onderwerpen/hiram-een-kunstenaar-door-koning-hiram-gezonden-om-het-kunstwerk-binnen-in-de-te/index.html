@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Hiram%20(an%20artisan%20sent%20by%20King%20Hiram%20to%20do%20the%20work%20inside%20the%20temple)");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Hiram%20(an%20artisan%20sent%20by%20King%20Hiram%20to%20do%20the%20work%20inside%20the%20temple)");
     }
   }catch(e){}
 })();

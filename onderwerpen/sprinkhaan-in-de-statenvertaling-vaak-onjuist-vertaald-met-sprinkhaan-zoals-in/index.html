@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Locust%3A%20often%20wrongly%20translated%20in%20the%20Dutch%20Statenvertaling%20(as%20in)");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Locust%3A%20often%20wrongly%20translated%20in%20the%20Dutch%20Statenvertaling%20(as%20in)");
     }
   }catch(e){}
 })();

@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Ostriches%3A%20the%20Statenvertaling%20says%20%E2%80%9Cowl%E2%80%9D%20(the%20revised%20version%20%E2%80%9Costrich%E2%80%9D)");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Ostriches%3A%20the%20Statenvertaling%20says%20%E2%80%9Cowl%E2%80%9D%20(the%20revised%20version%20%E2%80%9Costrich%E2%80%9D)");
     }
   }catch(e){}
 })();

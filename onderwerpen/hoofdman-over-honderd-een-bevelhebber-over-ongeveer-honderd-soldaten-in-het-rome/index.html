@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=A%20centurion%20commanding%20about%20one%20hundred%20soldiers%20in%20the%20Roman%20army");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=A%20centurion%20commanding%20about%20one%20hundred%20soldiers%20in%20the%20Roman%20army");
     }
   }catch(e){}
 })();

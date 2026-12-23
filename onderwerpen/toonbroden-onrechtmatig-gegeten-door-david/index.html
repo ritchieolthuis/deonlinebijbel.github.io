@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Showbread%3A%20%E2%80%9Cunlawfully%E2%80%9D%20eaten%20by%20David");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Showbread%3A%20%E2%80%9Cunlawfully%E2%80%9D%20eaten%20by%20David");
     }
   }catch(e){}
 })();

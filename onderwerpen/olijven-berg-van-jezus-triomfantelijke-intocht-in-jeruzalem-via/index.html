@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Mount%20of%20Olives%3A%20Jesus'%20triumphal%20entry%20into%20Jerusalem%20via%20the%20mount");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Mount%20of%20Olives%3A%20Jesus'%20triumphal%20entry%20into%20Jerusalem%20via%20the%20mount");
     }
   }catch(e){}
 })();

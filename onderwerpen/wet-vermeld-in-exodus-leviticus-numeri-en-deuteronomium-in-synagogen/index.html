@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=The%20law%20in%20Exodus%20Leviticus%20Numbers%20and%20Deuteronomy%20is%20read%20in%20synagogues");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=The%20law%20in%20Exodus%20Leviticus%20Numbers%20and%20Deuteronomy%20is%20read%20in%20synagogues");
     }
   }catch(e){}
 })();

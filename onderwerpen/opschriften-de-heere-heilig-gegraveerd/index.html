@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Inscriptions%3A%20%E2%80%9CHoliness%20to%20the%20Lord%E2%80%9D%20(engraved)");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Inscriptions%3A%20%E2%80%9CHoliness%20to%20the%20Lord%E2%80%9D%20(engraved)");
     }
   }catch(e){}
 })();

@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=An%20ephah%20equals%20three%20seah%20and%20for%20liquid%20a%20bath%20is%20about%20a%20bushel%20and%20a%20half");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=An%20ephah%20equals%20three%20seah%20and%20for%20liquid%20a%20bath%20is%20about%20a%20bushel%20and%20a%20half");
     }
   }catch(e){}
 })();

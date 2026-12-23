@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Church%20and%20state%3A%20church%20authority%20withdraws%20support%20and%20anoints%20a%20successor");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Church%20and%20state%3A%20church%20authority%20withdraws%20support%20and%20anoints%20a%20successor");
     }
   }catch(e){}
 })();

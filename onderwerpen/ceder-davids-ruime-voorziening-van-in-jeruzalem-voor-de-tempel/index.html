@@ -41,7 +41,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
-      location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Cedar%20(abundantly%20gathered%20by%20David%20in%20Jerusalem%20for%20the%20temple)");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/onderwerpen/?onderwerp=Cedar%20(abundantly%20gathered%20by%20David%20in%20Jerusalem%20for%20the%20temple)");
     }
   }catch(e){}
 })();
