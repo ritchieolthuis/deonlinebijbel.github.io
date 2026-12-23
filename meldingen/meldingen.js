@@ -181,7 +181,7 @@
       '.onk-nm .d{font-size:12.5px;color:#7d8c95;margin-top:2px;line-height:1.4}' +
       '.onk-nm .tag{display:inline-block;font-size:11px;font-weight:600;color:#29546C;background:#eaeef0;border-radius:999px;padding:2px 8px;margin-top:6px}' +
       '.onk-nm .knop{flex:none;border-radius:10px;border:1px solid #29546C;background:#29546C;color:#fff;font:600 13px/1 Inter,system-ui,sans-serif;padding:10px 14px;cursor:pointer}' +
-      '.onk-nm .knop.zacht{background:#fff;color:#29546C}' +
+      '.onk-nm .alles .knop{width:100%;font-size:15px;padding:15px 14px;border-radius:12px;text-align:center}.onk-nm .knop.zacht{background:#fff;color:#29546C}' +
       '.onk-nm .knop:disabled{opacity:.5;cursor:default}' +
       '.onk-nm .sw{flex:none;width:46px;height:26px;border-radius:999px;border:1px solid rgba(29,43,51,.3);background:rgba(29,43,51,.15);position:relative;cursor:pointer;padding:0}' +
       '.onk-nm .sw[aria-checked="true"]{background:#29546C;border-color:#29546C}' +
@@ -190,7 +190,7 @@
       '.onk-nm .fout{font-size:13px;color:#b4412f;margin:0 0 12px}' +
       '.onk-nm .groep{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7d8c95;margin:14px 0 2px}' +
       '.onk-nm .plek{color:#29546C;font-weight:600;margin-top:4px}' +
-      '.onk-nm .alles{display:flex;gap:8px;justify-content:flex-end;padding:10px 0 12px;border-bottom:1px solid rgba(29,43,51,.08)}';
+      '.onk-nm .alles{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:10px 0 12px;border-bottom:1px solid rgba(29,43,51,.08)}';
     document.head.appendChild(s);
   }
 
@@ -226,10 +226,10 @@
       h += '<div class="rij"><div class="d">' + T('Even geduld…', 'One moment…') + '</div></div>';
     } else if (t.mogelijk === 'nee-kan') {
       h += '<div class="rij"><div><div class="t">' + T('Hier kunnen geen meldingen komen', 'No notifications can arrive here') + '</div>' +
-        '<div class="d">' + T('Deze browser of dit toestel kan geen meldingen tonen.') + '</div></div></div>';
+        '<div class="d">' + T('Deze browser of dit toestel kan geen meldingen tonen.', 'This browser or device cannot show notifications.') + '</div></div></div>';
     } else if (t.mogelijk === 'nee-app') {
       h += '<div class="rij"><div><div class="t">' + T('Open De Bijbel Online in Safari of Chrome', 'Open De Bijbel Online in Safari or Chrome') + '</div>' +
-        '<div class="d">' + T('In deze browser kunnen geen meldingen aan.') + '</div></div></div>';
+        '<div class="d">' + T('In deze browser kunnen geen meldingen aan.', 'Notifications cannot be turned on in this browser.') + '</div></div></div>';
     } else if (t.mogelijk === 'nee-beginscherm') {
       h += '<div class="rij"><div><div class="t">' + T('Zet eerst de app op je beginscherm', 'First put the app on your home screen') + '</div>' +
         '<div class="d">' + T('Op iPhone en iPad komen meldingen alleen in de app op je beginscherm. Tik in Safari op Deel en daarna op Zet op beginscherm. Open de app vanaf je beginscherm en zet meldingen daar aan.',
@@ -308,7 +308,7 @@
   function zoekMount() {
     var m = document.querySelector('.onk-notif-mount');
     if (!m) return;
-    if (m === mount && m.getAttribute('data-klaar')) return;
+    if (m === mount && m.querySelector('.onk-nm')) return;
     mount = m;
     m.setAttribute('data-klaar', '1');
     if (!m.__onkKlik) { m.__onkKlik = 1; m.addEventListener('click', klik); }
@@ -316,6 +316,8 @@
     m.innerHTML = html();
     leesDev();
   }
+
+  window.__onkMeldVul = zoekMount;
 
   // De pagina verschijnt wanneer het tabblad Meldingen open is (React maakt het mount-element).
   if (window.MutationObserver) {

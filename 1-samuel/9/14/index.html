@@ -43,7 +43,7 @@
 (function(){
   try{
     if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless|google-inspectiontool|googleother/i.test(navigator.userAgent)){
-      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/?ref=1SA.9.14");
+      document.documentElement.style.visibility="hidden"/*onk-seo-hidden*/;location.replace("https://deonlinebijbel.nl/?ref=1SA.9.14"+(localStorage.getItem("bible-auth-v1")?"":"&lang=nl"));
     }
   }catch(e){}
 })();
