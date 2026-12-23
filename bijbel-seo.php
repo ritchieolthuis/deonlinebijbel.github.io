@@ -131,7 +131,7 @@ function page_head(array $o): string {
 <meta name="robots" content="{$robots}" />
 <link rel="canonical" href="{$canonical}" />{$prev}{$next}
 <meta property="og:type" content="article" />
-<meta property="og:site_name" content="De Samenkomst" />
+<meta property="og:site_name" content="De Bijbel Online" />
 <meta property="og:title" content="{$title}" />
 <meta property="og:description" content="{$desc}" />
 <meta property="og:url" content="{$canonical}" />
@@ -176,7 +176,7 @@ function redirect_script(string $ref): string {
 <script>
 (function(){
   try{
-    if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
+    if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless|google-inspectiontool|googleother/i.test(navigator.userAgent)){
       location.replace({$json});
     }
   }catch(e){}
@@ -191,7 +191,7 @@ function redirect_script_url(string $to): string {
 <script>
 (function(){
   try{
-    if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless/i.test(navigator.userAgent)){
+    if(!/bot|crawl|spider|slurp|bing|duckduck|baidu|yandex|facebookexternalhit|embedly|quora|pinterest|slack|telegram|whatsapp|discord|preview|lighthouse|headless|google-inspectiontool|googleother/i.test(navigator.userAgent)){
       location.replace({$json});
     }
   }catch(e){}
