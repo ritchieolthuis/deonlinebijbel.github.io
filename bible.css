@@ -4372,3 +4372,8 @@ html.onk-post nav.onk-tabbar>button.onk-tab:nth-of-type(4) .onk-tab-badge{displa
 .onk-od-geel span{background:#fdf0c2;color:#8f6b00}
 .onk-od-groen span{background:#e3f2d0;color:#4d7a10}
 .onk-od-donker span{background:#d5dee9;color:#26405c}
+
+/*onk-stuktitel*/.onk-stuktitel{display:block;font-size:13.5px;font-weight:500;line-height:1.35;color:var(--ink-soft,#29546C);margin-top:2px;white-space:normal}.onk-lpd-naam .onk-stuktitel{font-size:15px}
+/*onk-profiel-logo-telefoon*/ @media (max-width:767px), (max-height:500px){ html.onk-logo-ok button.bible-logo-left[aria-label]{display:flex!important} }
+
+/*onk-feest*/.onk-feest{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483000}
