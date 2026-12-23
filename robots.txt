@@ -4,3 +4,4 @@ Allow: /
 Sitemap: https://deonlinebijbel.nl/sitemap.xml
 Sitemap: https://deonlinebijbel.nl/sitemap-onderwerpen.xml
 Sitemap: https://deonlinebijbel.nl/sitemap-vragen.xml
+Sitemap: https://deonlinebijbel.nl/sitemap-verzen.xml

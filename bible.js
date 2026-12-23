@@ -4784,7 +4784,7 @@ setInterval(ensure,400);ensure();
   /*onk-taal-titels*/ /* Paginatitel (tabblad) en opgeslagen onderwerpnamen volgen de taal van de site */
   function isEn(){try{return (localStorage.getItem('bible-locale')||'').toLowerCase().indexOf('en')===0;}catch(e){return false;}}
   var P=[
-    ['Bijbel online lezen | Gratis Bijbel in diverse vertalingen','Read the Bible online | Free Bible in several translations'],
+    ['Bijbel online lezen – de hele Bijbel gratis (HSV en meer)','Read the Bible online | Free Bible in several translations'],
     ['Bewaarde verzen en aantekeningen | De Samenkomst','Saved verses and notes | De Samenkomst'],
     ['Voortgang | De Samenkomst','Progress | De Samenkomst'],
     ['Profiel | De Samenkomst','Profile | De Samenkomst'],
