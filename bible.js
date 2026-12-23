@@ -1,3 +1,4 @@
+/*ONK-DOMEINSLOT*/(()=>{if(typeof location==="undefined")return;const h=location.hostname,ok=["deonlinebijbel.nl","www.deonlinebijbel.nl","localhost","127.0.0.1"];if(h&&!ok.includes(h)&&!h.startsWith("192.168.")&&!h.endsWith(".translate.goog"))location.replace("https://deonlinebijbel.nl"+location.pathname+location.search+location.hash)})();
 /*onk-geen-lege-schrijfacties*/(function(){try{if(window.__onkIdem)return;window.__onkIdem=1;
 /* Dertig losse scripts kijken met een MutationObserver mee en schrijven attributen, klassen en tekst elke 300-1500 ms opnieuw, ook als er niets verandert. Elke zo'n schrijfactie telt als wijziging en wekt de andere scripts weer, dus de pagina bleef zichzelf tekenen. Schrijven zonder echte verandering wordt hier overgeslagen. */
 var sa=Element.prototype.setAttribute;
