@@ -59,6 +59,20 @@ var FKEY="onk-tl-favs",FIDX=null,bwSig="";
 function favs(){try{var a=JSON.parse(localStorage.getItem(FKEY)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
 function saveFavs(a){try{localStorage.setItem(FKEY,JSON.stringify(a))}catch(e){}}
 function signedIn(){try{return!!localStorage.getItem("bible-auth-v1")}catch(e){return false}}
+/* ---------- leesplan (2026-12-23): in een gestart leesplan alleen de gebeurtenissen van het plan; open dagen klikbaar, vergrendelde dagen alleen als naam ---------- */
+var PLRAW=null,PLO=null,PLV=0;
+function plScope(){var raw=null;try{raw=localStorage.getItem("onk-plan-scope")}catch(e){}if(raw!==PLRAW){PLRAW=raw;PLV++;PLO=null;if(raw){try{var o=JSON.parse(raw);if(o&&o.d)PLO=o}catch(e){}}}return PLO}
+function plNow(o){var n=new Date(o.s+"T00:00:00"),t=new Date(),d=new Date(t.getFullYear(),t.getMonth(),t.getDate());var w=Math.round((d-n)/864e5);return w<0?0:Math.min(Math.max(w+1,1),o.n||1)}
+function plState(o,code,ch,a,b){var st=0,nw=plNow(o);for(var x=0;x<o.d.length;x++){var day=o.d[x]||[];for(var k=0;k<day.length;k++){var p=day[k];if(p.code!==code||ch<p.chStart||ch>p.chEnd)continue;if(p.vStart!=null&&(b<p.vStart||a>p.vEnd))continue;var v=(!o.w&&(!o.ko||x+1<=nw))?2:1;if(v>st)st=v;if(st===2)return 2}}return st}
+function plLkRef(code,ch,a,b){var o=plScope();if(!o)return false;if(a==null){a=1;b=999}else if(b==null)b=a;return plState(o,code,ch,a,b)===1}
+function plOf(code,s){var o=plScope();if(!o)return 2;var sig=PLV+"|"+plNow(o);if(s.plSig!==sig){var st=0;s.refs.forEach(function(r){var v=plState(o,code,r[0],r[1],r[2]);if(v>st)st=v});s.plk=st;s.plSig=sig}return s.plk}
+function plChap(code,ch){var o=plScope();return o?plState(o,code,ch,1,999):2}
+function plLk(code,subs){if(!plScope())return false;return subs.length>0&&subs.every(function(s){return plOf(code,s)===1})}
+function plEvs(code,E){if(!plScope())return E;return E.map(function(e){var sb=e.sub.filter(function(s){return plOf(code,s)>0});return sb.length?Object.assign({},e,{sub:sb}):null}).filter(Boolean)}
+(function(){var st=document.createElement("style");st.textContent=".otl-lock{display:inline-flex;flex:none;color:#9aa7af;margin-left:6px}.otl-lock svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transform:none!important}.oev-c>.otl-lock{position:absolute;top:10px;right:10px}.otl-chip.lk,.oev-c.lk,.oev-dot:disabled,.otl-mk:disabled,.otl-fcard.lk{opacity:.55;cursor:default}.otl-st.lk,.otl-evh:has(.otl-lock) .t{color:#9aa7af!important}";document.head.appendChild(st)})();
+function LOCK(){return '<span class="otl-lock" role="img" aria-label="'+T("Vergrendeld","Locked")+'"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>'}
+function evStep(i,d){for(var k=i+d;k>=0&&k<ENODES.length;k+=d)if(!ENODES[k].lk)return k;return -1}
+
 function subKey(code,s){var r=s.refs[0];return code+":"+r[0]+":"+r[1]}
 function isFav(code,s){return favs().indexOf(subKey(code,s))>-1}
 function toggleFav(code,s){if(!signedIn())return;var k=subKey(code,s),a=favs(),i=a.indexOf(k);if(i>-1)a.splice(i,1);else a.unshift(k);saveFavs(a);bwSig=""}
@@ -68,7 +82,7 @@ function findKey(k){
 function STAR(on){return '<svg viewBox="0 0 24 24" fill="'+(on?"currentColor":"none")+'" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 17l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>'}
 function favLabel(on){return on?T("Uit favorieten verwijderen","Remove from favorites"):T("Aan favorieten toevoegen","Add to favorites")}
 function titleRow(code,i,j,s,txt){var on=isFav(code,s);
-  return '<div class="otl-sth"><div class="otl-st">'+esc(txt)+'</div>'+(signedIn()?'<button type="button" class="otl-fav'+(on?" on":"")+'" data-fav="'+code+":"+i+":"+j+'" aria-pressed="'+on+'" aria-label="'+favLabel(on)+'" title="'+favLabel(on)+'">'+STAR(on)+"</button>":"")+"</div>"}
+  return '<div class="otl-sth"><div class="otl-st'+(plOf(code,s)===1?" lk":"")+'">'+esc(txt)+'</div>'+(plOf(code,s)===1?LOCK():signedIn()?'<button type="button" class="otl-fav'+(on?" on":"")+'" data-fav="'+code+":"+i+":"+j+'" aria-pressed="'+on+'" aria-label="'+favLabel(on)+'" title="'+favLabel(on)+'">'+STAR(on)+"</button>":"")+"</div>"}
 
 /* ---------- css ---------- */
 function css(){
@@ -157,8 +171,9 @@ function inCh(e,c){return e.sub.some(function(s){return s.refs.some(function(r){
 function refLabel(r){return r[1]===r[2]?r[0]+":"+r[1]:r[0]+":"+r[1]+"–"+r[2]}
 function chips(i,j,s,f,code){
   code=code||S.book;var h='<div class="otl-chips">';
+  var lk=plOf(code,s)===1;
   s.refs.forEach(function(r,k){if(f&&r[0]!==f)return;var a=S.sel&&S.sel.i===i&&S.sel.j===j&&S.sel.k===k&&(S.sel.code||S.book)===code;
-    h+='<button class="otl-chip'+(a?" a":"")+'" data-code="'+code+'" data-i="'+i+'" data-j="'+j+'" data-k="'+k+'">'+refLabel(r)+'</button>'});
+    h+='<button class="otl-chip'+(a?" a":"")+(lk?" lk":"")+'" data-code="'+code+'" data-i="'+i+'" data-j="'+j+'" data-k="'+k+'"'+(lk?" disabled":"")+'>'+refLabel(r)+'</button>'});
   return h+"</div>"+prevBox(i,j,s,code)}
 function prevBox(i,j,s,code){
   code=code||S.book;
@@ -192,9 +207,9 @@ function build(){
   a.addEventListener("keydown",function(e){if(e.key==="Escape"){dicht();return}
     if(/INPUT/.test(document.activeElement.tagName))return;if(e.key==="ArrowRight")stepCh(1);if(e.key==="ArrowLeft")stepCh(-1)})}
 function bodyClick(e){
-  var t=e.target,fv=t.closest("[data-fav]"),fc=t.closest(".otl-fcard"),sc=t.closest("[data-sc]"),c=t.closest(".otl-chip"),eh=t.closest(".otl-evh"),sb=t.closest("[data-open]"),st=t.closest("[data-st]"),ov=t.closest("[data-ev]");
+  var t=e.target;if(t.closest(".lk"))return;var fv=t.closest("[data-fav]"),fc=t.closest(".otl-fcard"),sc=t.closest("[data-sc]"),c=t.closest(".otl-chip"),eh=t.closest(".otl-evh"),sb=t.closest("[data-open]"),st=t.closest("[data-st]"),ov=t.closest("[data-ev]");
   if(fv){var pr=fv.getAttribute("data-fav").split(":"),pcode=pr[0],pi=+pr[1],pj=+pr[2];toggleFav(pcode,DATA[pcode][pi].sub[pj]);var pb=$(".otl-pb"),stp=pb?pb.scrollTop:0;render();if(pb)pb.scrollTop=stp;return}
-  if(fc){openFav(fc.getAttribute("data-code"),+fc.getAttribute("data-i"),+fc.getAttribute("data-j"));return}
+  if(fc){if(fc.classList.contains("lk"))return;openFav(fc.getAttribute("data-code"),+fc.getAttribute("data-i"),+fc.getAttribute("data-j"));return}
   if(c){var cc=c.getAttribute("data-code")||S.book,i=+c.getAttribute("data-i"),j=+c.getAttribute("data-j"),k=+c.getAttribute("data-k"),r=DATA[cc][i].sub[j].refs[k];
     S.sel={code:cc,i:i,j:j,k:k};goTo(cc,r[0],r[1],r[2]);return}
   if(sc){goTo(sc.getAttribute("data-code")||S.book,+sc.getAttribute("data-sc"));return}
@@ -213,13 +228,14 @@ function bookBlock(code,single){
   if(single){
     E.forEach(function(e){e.sub.forEach(function(s){s.refs.forEach(function(r){if(!(r[0] in cm))cm[r[0]]=eras.indexOf(L(e.era))})})});
     h+='<div class="otl-strip">';
-    for(var k=1;k<=N;k++)h+='<button type="button" class="'+(cur&&k===S.ch?"c ":"")+"k"+partK(code,cm[k]||0)+'" data-code="'+code+'" data-sc="'+k+'" title="'+bookName(code)+" "+k+'">'+k+"</button>";
+    for(var k=1;k<=N;k++)h+='<button type="button" class="'+(cur&&k===S.ch?"c ":"")+"k"+partK(code,cm[k]||0)+'" data-code="'+code+'" data-sc="'+k+'"'+(plScope()&&plChap(code,k)!==2?" disabled":"")+' title="'+bookName(code)+" "+k+'">'+k+"</button>";
     h+='</div>'+(eras.length>1?'<div class="otl-legend">'+eras.map(function(x,k){return '<span><i class="k'+partK(code,k)+'"></i>'+esc(x)+"</span>"}).join("")+"</div>":"")}
   var era="";
   E.forEach(function(e,i){
+    if(!e.sub.some(function(s){return plOf(code,s)>0}))return;
     var en=L(e.era);if(en!==era){era=en;if(eras.length>1)h+='<div class="otl-era'+evK(code,e)+'">'+esc(era)+"</div>"}
-    h+='<div class="otl-ev'+(e.open?" otl-o":"")+(cur&&inCh(e,S.ch)?" otl-cur":"")+evK(code,e)+'" data-code="'+code+'" data-i="'+i+'"><span class="otl-dot"></span><button type="button" class="otl-evh"><span class="t">'+esc(L(e.t))+'</span><span class="r">'+e.range+"</span>"+ARR()+'</button><div class="otl-subs">';
-    e.sub.forEach(function(s,j){h+='<div class="otl-sub">'+titleRow(code,i,j,s,L(s.t))+chips(i,j,s,0,code)+"</div>"});
+    h+='<div class="otl-ev'+(e.open?" otl-o":"")+(cur&&inCh(e,S.ch)?" otl-cur":"")+evK(code,e)+'" data-code="'+code+'" data-i="'+i+'"><span class="otl-dot"></span><button type="button" class="otl-evh"><span class="t">'+esc(L(e.t))+'</span><span class="r">'+e.range+"</span>"+(plLk(code,e.sub.filter(function(s){return plOf(code,s)>0}))?LOCK():"")+ARR()+'</button><div class="otl-subs">';
+    e.sub.forEach(function(s,j){if(plOf(code,s)===0)return;h+='<div class="otl-sub">'+titleRow(code,i,j,s,L(s.t))+chips(i,j,s,0,code)+"</div>"});
     h+="</div></div>"});
   return h}
 function render(){
@@ -239,19 +255,20 @@ function render(){
   if(S.q&&S.mode!=="fv"){
     var q=S.q.toLowerCase(),cnt=0,MAXR=200,more=false,order=eff.slice().sort(function(a,b){return a===S.book?-1:b===S.book?1:IDX.indexOf(a)-IDX.indexOf(b)});
     order.forEach(function(code){var pb=0;DATA[code].forEach(function(e,i){e.sub.forEach(function(s,j){
-      var ts=L(s.t),te=L(e.t);if(!(ts.toLowerCase().indexOf(q)>-1||te.toLowerCase().indexOf(q)>-1))return;
+      if(plOf(code,s)===0)return;var ts=L(s.t),te=L(e.t);if(!(ts.toLowerCase().indexOf(q)>-1||te.toLowerCase().indexOf(q)>-1))return;
       if(cnt>=MAXR||(eff.length>5&&code!==S.book&&pb>=6)){more=true;return}cnt++;pb++;
       h+='<div class="otl-ev otl-o'+evK(code,e)+'" style="padding-left:0"><div class="otl-card2" id="'+(code===S.book?"otl-c-"+i+"-"+j:"otl-s-"+code+"-"+i+"-"+j)+'">'+titleRow(code,i,j,s,ts)+chips(i,j,s,0,code)+'<div class="otl-of">'+esc(bookName(code))+" \u00b7 "+esc(te)+" \u00b7 "+e.range+"</div></div></div>"})})});
     $("#otl-body").innerHTML=cnt?'<div class="otl-of" style="margin:0 0 8px">'+cnt+(more?"+":"")+" "+T("resultaten","results")+(eff.length>1?" \u00b7 "+(eff.length>=IDX.length?T("alle boeken","all books"):eff.length+" "+T("boeken","books")):"")+"</div>"+h:'<div class="otl-none">'+T("Niets gevonden","Nothing found")+"</div>";return}
   if(S.mode==="fv"){
-    var fl=favs().map(findKey).filter(Boolean);if(S.pick)fl=fl.filter(function(f){return eff.indexOf(f.code)>-1});
+    var fl=favs().map(findKey).filter(Boolean);if(S.pick)fl=fl.filter(function(f){return eff.indexOf(f.code)>-1});fl=fl.filter(function(f){return plOf(f.code,DATA[f.code][f.i].sub[f.j])>0});
     if(!fl.length)h='<div class="otl-none">'+T("Nog geen favorieten. Tik op de ster bij een gebeurtenis.","No favorites yet. Tap the star next to an event.")+"</div>";
     else fl.forEach(function(f){var e=DATA[f.code][f.i],s=e.sub[f.j];
-      h+='<div class="otl-card2 otl-fcard'+evK(f.code,DATA[f.code][f.i])+'" data-code="'+f.code+'" data-i="'+f.i+'" data-j="'+f.j+'">'+titleRow(f.code,f.i,f.j,s,L(s.t))+'<div class="otl-of">'+esc(bookName(f.code))+" \u00b7 "+refLabel(s.refs[0])+(s.refs.length>1?" \u2026":"")+"</div></div>"});
+      h+='<div class="otl-card2 otl-fcard'+(plOf(f.code,s)===1?" lk":"")+evK(f.code,DATA[f.code][f.i])+'" data-code="'+f.code+'" data-i="'+f.i+'" data-j="'+f.j+'">'+titleRow(f.code,f.i,f.j,s,L(s.t))+'<div class="otl-of">'+esc(bookName(f.code))+" \u00b7 "+refLabel(s.refs[0])+(s.refs.length>1?" \u2026":"")+"</div></div>"});
     $("#otl-body").innerHTML=h;return}
   if(S.mode==="ch"){
-    h+='<div class="otl-stepper"><button class="otl-round" type="button" data-st="-1" '+(S.ch<=1?"disabled":"")+' aria-label="'+T("Vorig hoofdstuk","Previous chapter")+'"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><div class="cn">'+bookName(S.book)+" "+S.ch+'</div><button class="otl-round" type="button" data-st="1" '+(S.ch>=N?"disabled":"")+' aria-label="'+T("Volgend hoofdstuk","Next chapter")+'"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="otl-flat">';
+    h+='<div class="otl-stepper"><button class="otl-round" type="button" data-st="-1" '+(S.ch<=1||plLkRef(S.book,S.ch-1)?"disabled":"")+' aria-label="'+T("Vorig hoofdstuk","Previous chapter")+'"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><div class="cn">'+bookName(S.book)+" "+S.ch+'</div><button class="otl-round" type="button" data-st="1" '+(S.ch>=N||plLkRef(S.book,S.ch+1)?"disabled":"")+' aria-label="'+T("Volgend hoofdstuk","Next chapter")+'"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div><div class="otl-flat">';
     E.forEach(function(e,i){e.sub.forEach(function(s,j){
+      if(plOf(S.book,s)===0)return;
       if(!s.refs.some(function(r){return r[0]===S.ch}))return;
       h+='<div class="otl-ev otl-o'+evK(S.book,e)+'"><span class="otl-dot"></span><div class="otl-card2" id="otl-c-'+i+"-"+j+'">'+titleRow(S.book,i,j,s,L(s.t))+chips(i,j,s,S.ch)+'<div class="otl-of">'+T("Onderdeel van","Part of")+' <button type="button" data-ev="'+i+'">'+esc(L(e.t))+"</button></div></div></div>"})});
     h+="</div>"
@@ -277,6 +294,7 @@ function scrollVerse(code,ch,a0,tries){
   if(sup){sup.scrollIntoView({behavior:"smooth",block:"start"});return}
   if(tries>0)setTimeout(function(){scrollVerse(code,ch,a0,tries-1)},150)}
 function goTo(code,ch,a,b){
+  if(plLkRef(code,ch,a,b))return;
   S.book=code;S.ch=ch;
   if(a){S.hl={code:code,ch:ch,a:a,b:b}}else{S.hl=null;S.sel=null}
   S.last=code+":"+ch;
@@ -292,7 +310,7 @@ function flashCard(i,j,tries){
   if(el){el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.remove("otl-flash");void el.offsetWidth;el.classList.add("otl-flash");return}
   if(tries>0)setTimeout(function(){flashCard(i,j,tries-1)},150)}
 function openFav(code,i,j){
-  var ref=DATA[code][i].sub[j].refs[0];
+  var ref=DATA[code][i].sub[j].refs[0];if(plLkRef(code,ref[0],ref[1],ref[2]))return;
   setOpen(true);S.q="";var q=$("#otl-q");if(q)q.value="";S.mode="ch";S.book=code;
   goTo(code,ref[0]);setTimeout(function(){render();flashCard(i,j,15)},400)}
 var pending=null;
@@ -321,6 +339,7 @@ function bwSync(){
     if(u){var q=u.getAttribute("data-otl-un").split(":");toggleFav(q[0],DATA[q[0]][+q[1]].sub[+q[2]]);bwSync()}});
   var first=host.querySelector(":scope > section");host.insertBefore(sec,first||null);bwSig=sig}
 function openCard(i,j){
+  var cs=(DATA[S.book]||[])[i];if(cs&&cs.sub[j]&&plOf(S.book,cs.sub[j])===1)return;
   setOpen(true);S.q="";var q=$("#otl-q");if(q)q.value="";S.mode="ch";render();
   var el=$("#otl-c-"+i+"-"+j);if(el){el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.remove("otl-flash");void el.offsetWidth;el.classList.add("otl-flash")}}
 
@@ -355,8 +374,8 @@ function markers(){
   var roots=chapterRoots(),sig="",want=[];
   roots.forEach(function(rt){
     var E=DATA[rt.code];if(!E)return;
-    E.forEach(function(e,i){e.sub.forEach(function(s,j){s.refs.forEach(function(r){if(r[0]===rt.ch)want.push({rt:rt,i:i,j:j,a:r[1],t:L(s.t)})})})})});
-  sig=version()+(isEn()?"e":"n")+roots.map(function(r){return r.code+r.ch}).join(",")+"|"+want.length;
+    E.forEach(function(e,i){e.sub.forEach(function(s,j){if(plOf(rt.code,s)===0)return;s.refs.forEach(function(r){if(r[0]===rt.ch)want.push({rt:rt,i:i,j:j,a:r[1],t:L(s.t),lk:plOf(rt.code,s)===1})})})})});
+  sig=version()+(isEn()?"e":"n")+roots.map(function(r){return r.code+r.ch}).join(",")+"|"+want.length+"|"+(plScope()?PLV+"|"+plNow(plScope()):"");
   if(sig===mkSig&&document.querySelectorAll(".otl-mkw").length===mkN)return;
   /* the dots never move the line being read, also not when a chapter is added above it (user, 2026-12-23) */
   var sc=reader(),anker=null,was=0;if(sc){var rand=sc.getBoundingClientRect().top;anker=[].filter.call(sc.querySelectorAll("sup[data-v],[data-pv]"),function(x){return x.getBoundingClientRect().top>=rand})[0]||null;if(anker)was=anker.getBoundingClientRect().top}
@@ -365,7 +384,7 @@ function markers(){
     var vn=mapRange(w.rt.code,w.rt.ch,w.a,w.a)[0];var sup=w.rt.el.querySelector('sup[data-v="'+vn+'"]')||w.rt.el.querySelector('[data-pv="'+vn+'"]');if(!sup)return;
     var wrap=sup.hasAttribute('data-pv')?sup:sup.parentElement;if(!wrap||!wrap.parentElement)return;
     var d=document.createElement("div");d.className="otl-mkw";d.setAttribute("data-otl","1");
-    d.innerHTML='<button type="button" class="otl-mk" data-mi="'+w.i+'" data-mj="'+w.j+'"><i class="'+evK(w.rt.code,DATA[w.rt.code][w.i]).trim()+'"></i>'+esc(w.t)+"</button>";
+    d.innerHTML='<button type="button" class="otl-mk" data-mi="'+w.i+'" data-mj="'+w.j+'"><i class="'+evK(w.rt.code,DATA[w.rt.code][w.i]).trim()+'"></i>'+esc(w.t)+(w.lk?LOCK():"")+"</button>";if(w.lk)d.firstChild.disabled=true;
     d.firstChild.onclick=function(ev){ev.preventDefault();ev.stopPropagation();S.book=w.rt.code;S.ch=w.rt.ch;openCard(w.i,w.j)};
     wrap.parentElement.insertBefore(d,wrap)});
   if(anker&&anker.isConnected){var d=anker.getBoundingClientRect().top-was;if(Math.abs(d)>.5)sc.scrollTop+=d}
@@ -668,7 +687,7 @@ function evBuild(){
   $("#oev-nr").onclick=function(){sc.scrollBy({left:sc.clientWidth*.7,behavior:"smooth"})};
   sc.addEventListener("scroll",evWin);var rz=0;if(window.ResizeObserver)new ResizeObserver(function(){if(ES.open){evFit();setTimeout(evZie,60)}}).observe($("#oev-foot"));window.addEventListener("resize",function(){evWin();if(!ES.open)return;clearTimeout(rz);rz=setTimeout(function(){evRender(true)},150)});
   $("#oev-mini").addEventListener("click",function(e){if(e.target.closest(".oev-nav"))return;var r=$("#oev-mi").getBoundingClientRect(),f=(e.clientX-r.left)/r.width;sc.scrollTo({left:f*sc.scrollWidth-sc.clientWidth/2,behavior:"smooth"})});
-  document.addEventListener("keydown",function(e){if(!ES.open)return;if(e.key==="ArrowRight")evSelect(Math.min(ENODES.length-1,ES.sel+1),true);else if(e.key==="ArrowLeft")evSelect(Math.max(0,ES.sel-1),true);else if(e.key==="Escape")evOpen(false)})}
+  document.addEventListener("keydown",function(e){if(!ES.open)return;if(e.key==="ArrowRight")evSelect(evStep(ES.sel,1),true);else if(e.key==="ArrowLeft")evSelect(evStep(ES.sel,-1),true);else if(e.key==="Escape")evOpen(false)})}
 function evOpen(o){
   if(o){if(!S.on)setOn(true);evBuild();var r=curRef();if(r&&DATA[r.code]){ES.book=r.code;ES.cur=r.ch}else ES.cur=0;ES.sel=-1;
     $("#otl-ev").classList.add("show");ES.open=true;evRender();
@@ -689,19 +708,19 @@ function evRender(keep){
   function allRefs(e){var a=[];e.sub.forEach(function(s){s.refs.forEach(function(r){a.push(r)})});return a}
   function card(nd,up){var cm=ES.narrow?2:3,chips=ES.verses&&!nd.sub?'<div class="oev-chips">'+nd.refs.slice(0,cm).map(function(r){return '<span class="oev-chip">'+refLabel(r)+"</span>"}).join("")+(nd.refs.length>cm?'<span class="oev-chip">+'+(nd.refs.length-cm)+"</span>":"")+"</div>":"";
     var fon=nd.sub&&isFav(nd.code,nd.sub),star=nd.sub&&signedIn()?'<span class="oev-star'+(fon?" on":"")+'" role="button" tabindex="0" data-efav="'+nd.i+'" aria-label="'+favLabel(fon)+'" title="'+favLabel(fon)+'">'+STAR(fon)+"</span>":"";
-    return '<div class="oev-zone '+(up?"up":"dn")+(Math.floor(nd.i/2)%2===1?" near":"")+'">'+(up?"":'<div class="oev-stem"></div>')+'<button type="button" class="oev-c'+(nd.sub&&signedIn()?" hasfav":"")+'" data-i="'+nd.i+'">'+star+'<div class="t">'+esc(nd.t)+'</div><div class="r">'+esc(nd.range)+"</div>"+chips+"</button>"+(up?'<div class="oev-stem"></div>':"")+"</div>"}
-  function node(nd){var up=nd.i%2===0;return '<div class="oev-n" data-i="'+nd.i+'">'+(up?card(nd,true):'<div class="oev-zone up"></div>')+'<div class="oev-ax"><button type="button" class="oev-dot" data-i="'+nd.i+'" aria-label="'+esc(nd.t)+'">'+(nd.i+1)+"</button></div>"+(up?'<div class="oev-zone dn"></div>':card(nd,false))+"</div>"}
+    return '<div class="oev-zone '+(up?"up":"dn")+(Math.floor(nd.i/2)%2===1?" near":"")+'">'+(up?"":'<div class="oev-stem"></div>')+'<button type="button" class="oev-c'+((nd.sub&&signedIn())||nd.lk?" hasfav":"")+(nd.lk?" lk":"")+'" data-i="'+nd.i+'"'+(nd.lk?" disabled":"")+'>'+(nd.lk?LOCK():star)+'<div class="t">'+esc(nd.t)+'</div><div class="r">'+esc(nd.range)+"</div>"+chips+"</button>"+(up?'<div class="oev-stem"></div>':"")+"</div>"}
+  function node(nd){var up=nd.i%2===0;return '<div class="oev-n" data-i="'+nd.i+'">'+(up?card(nd,true):'<div class="oev-zone up"></div>')+'<div class="oev-ax"><button type="button" class="oev-dot" data-i="'+nd.i+'"'+(nd.lk?" disabled":"")+' aria-label="'+esc(nd.t)+'">'+(nd.i+1)+"</button></div>"+(up?'<div class="oev-zone dn"></div>':card(nd,false))+"</div>"}
   var h="";
   books.forEach(function(code){
-    var evs=DATA[code]||[],eras=[],bn=bookName(code),hh="";
+    var evs=plEvs(code,DATA[code]||[]),eras=[],bn=bookName(code),hh="";
     evs.forEach(function(e){var g=eras[eras.length-1],en=L(e.era);if(!g||g.name!==en){g={name:en,evs:[]};eras.push(g)}g.evs.push(e)});
     eras.forEach(function(g,gi){
       hh+='<div class="oev-era k'+(kn=partK(code,gi))+'"><div class="oev-era-h'+(multi&&g.name===bn?" blank":"")+'"><span class="oev-lab">'+(multi&&g.name===bn?"":esc(g.name))+'</span></div><div class="oev-era-g">';
       if(ES.level==="main"){hh+='<div class="oev-g"><div class="oev-g-n">';
-        g.evs.forEach(function(e){var nd={i:ENODES.length,t:L(e.t),range:bn+" "+e.range,refs:allRefs(e),all:allRefs(e),ev:L(e.t),code:code,k:kn};ENODES.push(nd);hh+=node(nd)});hh+="</div></div>"}
+        g.evs.forEach(function(e){var nd={i:ENODES.length,t:L(e.t),range:bn+" "+e.range,refs:allRefs(e),all:allRefs(e),ev:L(e.t),code:code,k:kn,lk:plLk(code,e.sub)};if(!nd.lk)nd.refs=nd.all=nd.all.filter(function(r){return!plLkRef(code,r[0],r[1],r[2])});ENODES.push(nd);hh+=node(nd)});hh+="</div></div>"}
       else g.evs.forEach(function(e){
         hh+='<div class="oev-g"><div class="oev-g-h"><span class="oev-lab">'+esc(L(e.t))+"<small>"+esc(bn)+" "+e.range+'</small></span></div><div class="oev-g-n">';
-        e.sub.forEach(function(s){var nd={i:ENODES.length,t:L(s.t),range:bn+" "+s.refs.map(refLabel).join("; "),refs:s.refs,all:s.refs,ev:L(e.t),code:code,sub:s,k:kn};ENODES.push(nd);hh+=node(nd)});
+        e.sub.forEach(function(s){var nd={i:ENODES.length,t:L(s.t),range:bn+" "+s.refs.map(refLabel).join("; "),refs:s.refs,all:s.refs,ev:L(e.t),code:code,sub:s,k:kn,lk:plLk(code,[s])};ENODES.push(nd);hh+=node(nd)});
         hh+="</div></div>"});
       hh+="</div></div>"});
     h+=multi?'<div class="oev-book"><div class="oev-bk-h"><span class="oev-lab">'+esc(bn)+'</span></div><div class="oev-bk-in">'+hh+"</div></div>":hh});
@@ -717,17 +736,20 @@ function evRender(keep){
     var a=axs[0].getBoundingClientRect(),t0=tr.getBoundingClientRect();tl.style.marginTop=Math.max(0,a.top-t0.top-pt+a.height/2-11)+"px"}
   evWin()}
 function evSelect(i,center){
-  ES.sel=i;var nd=ENODES[i];if(!nd)return;$("#oev-foot").className="oev-foot k"+nd.k;
+  var nd=ENODES[i];if(!nd)return;
+  if(nd.lk){var cur=ENODES[ES.sel];if(cur&&!cur.lk&&ES.sel!==i)return;i=evStep(-1,1);if(i<0){$("#oev-det").innerHTML="";$("#oev-det").setAttribute("data-t","");return}nd=ENODES[i]}
+  ES.sel=i;$("#oev-foot").className="oev-foot k"+nd.k;
   [].forEach.call(document.querySelectorAll(".oev-n"),function(x){x.classList.toggle("sel",+x.getAttribute("data-i")===i)});
   [].forEach.call(document.querySelectorAll(".oev-mt"),function(x){x.classList.toggle("s",+x.getAttribute("data-i")===i)});
-  $("#oev-det").setAttribute("data-t",(function(){var D=DATA[nd.code]||[],a,b;for(a=0;a<D.length;a++)for(b=0;b<D[a].sub.length;b++){var s=D[a].sub[b];if(nd.sub?s===nd.sub:s.refs.indexOf(nd.all[0])>=0)return nd.code+"."+a+"."+(nd.sub?b:"*")}return""})());
-  $("#oev-det").innerHTML='<div class="oev-num">'+(i+1)+'</div><div class="oev-tx"><div class="oev-tt">'+esc(nd.t)+'</div><div class="oev-ee">'+(nd.ev!==nd.t?esc(nd.ev)+", "+T("gebeurtenis","event"):T("Gebeurtenis","Event"))+" "+(i+1)+" "+T("van","of")+" "+ENODES.length+'</div><div class="oev-chips">'+nd.all.slice(0,innerWidth<768?4:8).map(function(r,k){return '<button type="button" class="oev-chip" data-k="'+k+'">'+refLabel(r)+"</button>"}).join("")+(nd.all.length>(innerWidth<768?4:8)?'<span class="oev-chip">+'+(nd.all.length-(innerWidth<768?4:8))+"</span>":"")+'</div></div><div class="oev-btns">'+(nd.sub&&signedIn()?'<button type="button" class="oev-b2 oev-fvb'+(isFav(nd.code,nd.sub)?" on":"")+'" id="oev-fvb" aria-label="'+favLabel(isFav(nd.code,nd.sub))+'" title="'+favLabel(isFav(nd.code,nd.sub))+'">'+STAR(isFav(nd.code,nd.sub))+"</button>":"")+'<button type="button" class="oev-b2" id="oev-dp"'+(i===0?" disabled":"")+' aria-label="'+T("Vorige","Previous")+'">'+(innerWidth<768?"\u2039":T("Vorige","Previous"))+'</button><button type="button" class="oev-b2" id="oev-dn"'+(i===ENODES.length-1?" disabled":"")+' aria-label="'+T("Volgende","Next")+'">'+(innerWidth<768?"\u203a":T("Volgende","Next"))+'</button><button type="button" class="oev-b2 pr" id="oev-rd">'+T("Lees in de tekst","Read in the text")+"</button></div>";
+  $("#oev-det").setAttribute("data-t",nd.lk?"":(function(){var D=DATA[nd.code]||[],a,b;for(a=0;a<D.length;a++)for(b=0;b<D[a].sub.length;b++){var s=D[a].sub[b];if(nd.sub?s===nd.sub:s.refs.indexOf(nd.all[0])>=0)return nd.code+"."+a+"."+(nd.sub?b:"*")}return""})());
+  $("#oev-det").innerHTML='<div class="oev-num">'+(i+1)+'</div><div class="oev-tx"><div class="oev-tt">'+esc(nd.t)+'</div><div class="oev-ee">'+(nd.ev!==nd.t?esc(nd.ev)+", "+T("gebeurtenis","event"):T("Gebeurtenis","Event"))+" "+(i+1)+" "+T("van","of")+" "+ENODES.length+'</div><div class="oev-chips">'+nd.all.slice(0,innerWidth<768?4:8).map(function(r,k){return '<button type="button" class="oev-chip" data-k="'+k+'">'+refLabel(r)+"</button>"}).join("")+(nd.all.length>(innerWidth<768?4:8)?'<span class="oev-chip">+'+(nd.all.length-(innerWidth<768?4:8))+"</span>":"")+'</div></div><div class="oev-btns">'+(nd.sub&&signedIn()?'<button type="button" class="oev-b2 oev-fvb'+(isFav(nd.code,nd.sub)?" on":"")+'" id="oev-fvb" aria-label="'+favLabel(isFav(nd.code,nd.sub))+'" title="'+favLabel(isFav(nd.code,nd.sub))+'">'+STAR(isFav(nd.code,nd.sub))+"</button>":"")+'<button type="button" class="oev-b2" id="oev-dp"'+(evStep(i,-1)<0?" disabled":"")+' aria-label="'+T("Vorige","Previous")+'">'+(innerWidth<768?"\u2039":T("Vorige","Previous"))+'</button><button type="button" class="oev-b2" id="oev-dn"'+(evStep(i,1)<0?" disabled":"")+' aria-label="'+T("Volgende","Next")+'">'+(innerWidth<768?"\u203a":T("Volgende","Next"))+'</button><button type="button" class="oev-b2 pr" id="oev-rd">'+T("Lees in de tekst","Read in the text")+"</button></div>";
   var fb=$("#oev-fvb");if(fb)fb.onclick=function(){evToggle(i)};
-  $("#oev-dp").onclick=function(){evSelect(i-1,true)};$("#oev-dn").onclick=function(){evSelect(i+1,true)};
+  $("#oev-dp").onclick=function(){evSelect(evStep(i,-1),true)};$("#oev-dn").onclick=function(){evSelect(evStep(i,1),true)};
   function readRef(r){var code=nd.code||ES.book;evOpen(false);S.sel=null;if(breed()&&reader())setOpen(true);goTo(code,r[0],r[1],r[2])}
   /* "Read in the text" opens every verse of this card, not only the first reference */
-  $("#oev-rd").onclick=function(){var code=nd.code||ES.book,L=[];
-    nd.all.slice().sort(function(x,y){return x[0]-y[0]||x[1]-y[1]}).forEach(function(r){var l=L[L.length-1];if(l&&l[0]===r[0]&&r[1]<=l[2]+1)l[2]=Math.max(l[2],r[2]);else L.push([r[0],r[1],r[2]])});
+  $("#oev-rd").onclick=function(){if(nd.lk)return;var code=nd.code||ES.book,L=[];
+    nd.all.filter(function(r){return!plLkRef(code,r[0],r[1],r[2])}).sort(function(x,y){return x[0]-y[0]||x[1]-y[1]}).forEach(function(r){var l=L[L.length-1];if(l&&l[0]===r[0]&&r[1]<=l[2]+1)l[2]=Math.max(l[2],r[2]);else L.push([r[0],r[1],r[2]])});
+    if(!L.length)return;
     if(L.length===1){readRef(L[0]);return}
     if(breed())setOn(true);
     var p=L.map(function(r){var m=mapRange(code,r[0],r[1],r[2]);return code+"."+r[0]+"."+m[0]+(m[1]>m[0]?"-"+m[1]:"")});
@@ -738,7 +760,7 @@ function evSelect(i,center){
 /* the chosen card is never hidden behind the bar below (short screens) */
 function evZie(){var sc=$("#oev-sc"),c=$(".oev-n.sel .oev-c");if(!sc||!c||!ES.open)return;var a=c.getBoundingClientRect(),b=sc.getBoundingClientRect();if(a.bottom>b.bottom-6)sc.scrollTop+=a.bottom-b.bottom+6;else if(a.top<b.top+6)sc.scrollTop-=b.top+6-a.top}
 function evToggle(i){
-  var nd=ENODES[i];if(!nd||!nd.sub||!signedIn())return;toggleFav(nd.code,nd.sub);var on=isFav(nd.code,nd.sub),lab=favLabel(on);
+  var nd=ENODES[i];if(!nd||!nd.sub||!signedIn()||nd.lk)return;toggleFav(nd.code,nd.sub);var on=isFav(nd.code,nd.sub),lab=favLabel(on);
   [].forEach.call(document.querySelectorAll('.oev-star[data-efav="'+i+'"]'),function(x){x.classList.toggle("on",on);x.setAttribute("aria-label",lab);x.title=lab;x.innerHTML=STAR(on)});
   var fb=$("#oev-fvb");if(fb&&ES.sel===i){fb.classList.toggle("on",on);fb.setAttribute("aria-label",lab);fb.title=lab;fb.innerHTML=STAR(on)}}
 function evFit(){

@@ -3,11 +3,11 @@
  * 2. window.__onkPlek: the place picker and the link of a place, used by posts, replies (community-nieuw.js) and reading groups (bible.js). */
 (function () {
   if (window.__onkKaart) return; window.__onkKaart = 1;
-  var fs = document.createElement("script"); fs.async = true; fs.src = "/3d-interactief/favorieten.js?v=68c4203cbd"; document.head.appendChild(fs);   // favourites per account
+  var fs = document.createElement("script"); fs.async = true; fs.src = "/3d-interactief/favorieten.js?v=1128b7465f"; document.head.appendChild(fs);   // favourites per account
   var en = function () { return (window.__onkLocale || document.documentElement.lang || "nl").toLowerCase().indexOf("en") === 0; };
   var T = function (n, e) { return en() ? e : n; };
   var PIN = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>';
-  var go = function (h) { var v = (new URLSearchParams(location.search).get("v") || "").toLowerCase(); location.href = "/3d-interactief/" + (/^(sv|hsv|nbg51|kjv)$/.test(v) ? "?v=" + v : "") + (h ? "#" + h : ""); };
+  var go = function (h, vanPlan) { var ga = function () { var v = (new URLSearchParams(location.search).get("v") || "").toLowerCase(); location.href = "/3d-interactief/" + (/^(sv|hsv|nbg51|kjv)$/.test(v) ? "?v=" + v : "") + (h ? "#" + h : ""); }; /* a location of an open day belongs to the plan and opens at once; the map itself first asks to leave the plan */ !vanPlan && window.__onkNaarKaart ? window.__onkNaarKaart(ga) : ga(); };
   function here() { // the chapter being read
     var m = (new URLSearchParams(location.search).get("ref") || "").match(/^([0-9A-Z]{3})\.(\d+)(?:\.(\d+))?/); return m ? "v=" + m[1] + "." + m[2] + (m[3] ? "." + m[3] : "") : "";
   }
@@ -54,16 +54,16 @@
     var b = document.querySelector("#oev-det .oev-btns");
     if (b && !b.querySelector("[data-kaart]")) {
       var rd = b.querySelector("#oev-rd"), k = document.createElement("button"); k.type = "button"; k.className = "oev-b2 onk-kb"; k.setAttribute("data-kaart", ""); k.innerHTML = PIN + "<span>" + T("Kaart", "Map") + "</span>"; k.title = T("Toon op de kaart", "Show on the map");
-      k.onclick = function () { var t = document.getElementById("oev-det").getAttribute("data-t"); go(t ? "t=" + t : ""); };
+      k.onclick = function () { var t = document.getElementById("oev-det").getAttribute("data-t"); go(t ? "t=" + t : "", !!t); };
       b.insertBefore(k, rd || null);
     }
     var kb = b && b.querySelector("[data-kaart]");
     if (kb) { if (plek(document.getElementById("oev-det").getAttribute("data-t"))) kb.style.removeProperty("display"); else kb.style.setProperty("display", "none", "important"); }
     [].forEach.call(document.querySelectorAll(".otl-panel .otl-chips"), function (c) {
-      if (c.querySelector(".onk-kp")) return; var f = c.querySelector(".otl-chip[data-code]"); if (!f) return;
+      if (c.querySelector(".onk-kp")) return; var f = c.querySelector(".otl-chip[data-code]"); if (!f || f.disabled) return;
       if (!plek(f.getAttribute("data-code") + "." + f.getAttribute("data-i") + "." + f.getAttribute("data-j"))) return;
       var p = document.createElement("button"); p.type = "button"; p.className = "onk-kp"; p.innerHTML = PIN; p.title = T("Toon op de kaart", "Show on the map"); p.setAttribute("aria-label", p.title);
-      p.onclick = function (e) { e.stopPropagation(); go("t=" + f.getAttribute("data-code") + "." + f.getAttribute("data-i") + "." + f.getAttribute("data-j")); }; c.appendChild(p);
+      p.onclick = function (e) { e.stopPropagation(); go("t=" + f.getAttribute("data-code") + "." + f.getAttribute("data-i") + "." + f.getAttribute("data-j"), true); }; c.appendChild(p);
     });
     [].forEach.call(document.querySelectorAll("[data-otl-open]"), function (o) {
       var r = o.parentNode; if (!r || r.querySelector(".onk-kp") || !plek(o.getAttribute("data-otl-open").replace(/:/g, "."))) return;
