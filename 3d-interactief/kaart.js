@@ -1,7 +1,7 @@
 /* De Bijbel op de kaart: every event of the site's own timeline on a 3D globe or a flat map.
  * Data: data/kaart.json (built by bron/bouw.py). Library: MapLibre GL (vendor/, BSD). Map tiles: OpenFreeMap (free, no key). */
 import * as ml from './vendor/maplibre-gl.mjs';
-import { plekIn, persIn } from './plaatsnaam.js?v=03ad180eb7';
+import { plekIn, persIn } from './plaatsnaam.js?v=eb4e672346';
 ml.setWorkerUrl(new URL('./vendor/maplibre-gl-worker.mjs', import.meta.url).href);
 
 /* ---------- language, storage, helpers ---------- */
@@ -85,7 +85,7 @@ function style() {
     version: 8, projection: { type: set.flat ? 'mercator' : 'globe' }, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
     sky: { 'atmosphere-blend': 0 },
     sources: {
-      land: { type: 'geojson', data: new URL('data/land.json?v=03ad180eb7', location.href).href },
+      land: { type: 'geojson', data: new URL('data/land.json?v=eb4e672346', location.href).href },
       ne: { type: 'raster', tiles: ['https://tiles.openfreemap.org/natural_earth/ne2sr/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 6 },
       v: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
       dem: { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 12, attribution: 'Terrain Tiles' },
@@ -560,7 +560,7 @@ let tip = null;
 const topEv = k => { const [b, c, v] = TOP[((k % TOP.length) + TOP.length) % TOP.length].split('.'), bi = B.findIndex(x => x[0] === b); return evsAt(bi, +c, +v).find(i => E[i][7].length) ?? evAt(bi, +c, +v); };
 const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5) * 37;
 function day() { const el = $('#dag'); if (!E) return; const i = topEv(tip ?? today()); el.innerHTML = `<button type="button" class="dk" data-e="${i}"><span class="ic b">${ic('pin')}</span><span><small>${tip === null ? T('Gebeurtenis van de dag', 'Event of the day') : T('Uitgelicht', 'Featured')}</small><b>${esc(et(i))}</b><small>${esc(ref(i))}. ${esc(where(i))}</small></span></button><button type="button" class="rond" data-a="husel" aria-label="${T('Een andere gebeurtenis', 'Another event')}" title="${T('Een andere gebeurtenis', 'Another event')}">${ic('husel')}</button>`; }
-const ideas = () => { const t = today(); return `<div class="lab">${T('Ontdek', 'Discover')}</div>` + box([t, t + 11, t + 29].map(k => evRow(topEv(k))).join('')); };
+const ideas = () => { const t = today(); return `<div class="lab">${T('Ontdek', 'Discover')}</div>` + box((planScope() ? E.map((_, i) => i).filter(i => planSt(i) === 2).filter((_, n, a) => n % Math.max(1, Math.floor(a.length / 3)) === 0).slice(0, 3) : [topEv(t), topEv(t + 11), topEv(t + 29)]).map(i => evRow(i)).join('')); };
 
 /* ---------- navigation ---------- */
 const hist = [];
@@ -720,4 +720,4 @@ addEventListener('hashchange', () => ready && fromHash());
 addEventListener('onk-favs', () => { if (ready && view.tab === 'f' && !view.d && !$('#paneel').hidden) panel(); });   // favorieten.js: a change made on another device
 
 document.body.classList.toggle('vlak', set.flat); night(); texts();
-Promise.all([load('data/kaart.json?v=03ad180eb7'), load('data/leven.json?v=03ad180eb7').catch(() => null)]).then(([d, l]) => { D = d; LV = l; prep(); pins(); bar(); day(); stamTerug(); try { start(); } catch (e) { console.error(e); $('#laden p').textContent = T('Deze browser ondersteunt de kaart niet. WebGL is vereist.', 'This browser does not support the map. WebGL is required.'); } }).catch(e => { console.error(e); $('#laden p').textContent = T('De kaart is tijdelijk niet beschikbaar.', 'The map is temporarily unavailable.'); });
+Promise.all([load('data/kaart.json?v=eb4e672346'), load('data/leven.json?v=eb4e672346').catch(() => null)]).then(([d, l]) => { D = d; LV = l; prep(); pins(); bar(); day(); stamTerug(); try { start(); } catch (e) { console.error(e); $('#laden p').textContent = T('Deze browser ondersteunt de kaart niet. WebGL is vereist.', 'This browser does not support the map. WebGL is required.'); } }).catch(e => { console.error(e); $('#laden p').textContent = T('De kaart is tijdelijk niet beschikbaar.', 'The map is temporarily unavailable.'); });

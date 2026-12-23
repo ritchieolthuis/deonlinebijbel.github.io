@@ -4377,3 +4377,8 @@ html.onk-post nav.onk-tabbar>button.onk-tab:nth-of-type(4) .onk-tab-badge{displa
 /*onk-profiel-logo-telefoon*/ @media (max-width:767px), (max-height:500px){ html.onk-logo-ok button.bible-logo-left[aria-label]{display:flex!important} }
 
 /*onk-feest*/.onk-feest{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483000}
+
+/*onk-klaar-hero*/.onk-klaar-hero{position:relative;flex:none;margin:0 0 38px}.onk-klaar-hero img{display:block;width:100%;height:132px;object-fit:cover;border-radius:14px}.onk-klaar-hero .onk-klaar-badge{position:absolute;left:50%;bottom:-30px;transform:translateX(-50%);margin:0;filter:drop-shadow(0 3px 8px rgba(29,43,51,.22))}.onk-eind .onk-klaar-hero img{height:104px}.onk-eind .onk-klaar-t{margin:4px 0 12px}.onk-eind .onk-eind-kop{margin:0;padding-top:12px;border-top:1px solid rgba(29,43,51,.1)}@media (max-height:700px){.onk-klaar-hero img,.onk-eind .onk-klaar-hero img{height:72px}}
+
+/*onk-badge-leeg: not earned is clearly empty next to a full badge*/.onk-badge-leeg{filter:none!important}.onk-badge-leeg svg{opacity:.38;display:block}.onk-badge-leeg{border-radius:50%;outline:2px dashed #9aa7af;outline-offset:2px;background:var(--surface,#fff);line-height:0}.onk-eind-badge{flex:none;line-height:0}
+.onk-eind-lijst{padding-right:5px}
