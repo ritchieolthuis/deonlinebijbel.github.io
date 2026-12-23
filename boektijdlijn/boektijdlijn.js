@@ -76,7 +76,7 @@ function css(){
   var st=document.createElement("style");st.id="otl-css";
   st.textContent=
 ".otl-panel{position:fixed;z-index:58;right:12px;top:calc(var(--otl-top,62px) + 12px);bottom:12px;width:388px;display:none;font-family:Inter,system-ui,sans-serif;color:#1d2b33;-webkit-font-smoothing:antialiased}"+
-".otl-panel.otl-open{display:block}"+
+".otl-panel.otl-open{display:block}\n/* computer (user, 2026-12-23): the panel stands beside the text, under everything that opens from the header */\n@media(min-width:768px){.otl-panel{z-index:9}html.onk-side-right .otl-panel{right:calc(var(--onk-sbw,0px) + 12px)}}"+
 ".otl-panel svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}"+
 ".otl-panel button{font:inherit;color:inherit;cursor:pointer}"+
 ".otl-card{width:100%;height:100%;background:var(--paper,#f4f6f7);border:1px solid rgba(29,43,51,.1);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.16);display:flex;flex-direction:column;overflow:hidden}"+
@@ -182,14 +182,14 @@ function build(){
   document.body.appendChild(a);
   var sc=document.createElement("div");sc.id="otl-scrim";sc.className="otl-scrim";document.body.appendChild(sc);
   sc.onclick=function(){setOpen(false)};
-  $("#otl-close").onclick=function(){setOpen(false)};
+  $("#otl-close").onclick=function(){dicht()};
   $("#otl-vsw").addEventListener("click",function(e){var b=e.target.closest("button");if(b&&b.getAttribute("data-v")==="st"){stam();return}if(b&&b.getAttribute("data-v")==="ev"){setOpen(false);evOpen(true)}});
   $("#otl-q").addEventListener("input",function(e){S.q=e.target.value.trim();render()});
   $("#otl-mode").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;S.mode=b.getAttribute("data-m");
     if(S.mode==="bk")evs().forEach(function(x){if(inCh(x,S.ch))x.open=true});render()});
   ddBind();
   $("#otl-body").addEventListener("click",bodyClick);
-  a.addEventListener("keydown",function(e){if(e.key==="Escape"){setOpen(false);return}
+  a.addEventListener("keydown",function(e){if(e.key==="Escape"){dicht();return}
     if(/INPUT/.test(document.activeElement.tagName))return;if(e.key==="ArrowRight")stepCh(1);if(e.key==="ArrowLeft")stepCh(-1)})}
 function bodyClick(e){
   var t=e.target,fv=t.closest("[data-fav]"),fc=t.closest(".otl-fcard"),sc=t.closest("[data-sc]"),c=t.closest(".otl-chip"),eh=t.closest(".otl-evh"),sb=t.closest("[data-open]"),st=t.closest("[data-st]"),ov=t.closest("[data-ev]");
@@ -281,7 +281,7 @@ function goTo(code,ch,a,b){
   if(a){S.hl={code:code,ch:ch,a:a,b:b}}else{S.hl=null;S.sel=null}
   S.last=code+":"+ch;
   hlCss();
-  var done=function(){if(a)scrollVerse(code,ch,a,25);else{var rd=reader();if(rd)rd.scrollTop=0}};
+  var done=function(){if(a)scrollVerse(code,ch,a,25);else{/* infinite scroll: the chapter may already stand lower down */var rt=chapterRoots().filter(function(x){return x.code===code&&x.ch===ch})[0],rd=reader();if(rt&&rt.el!==rd)rt.el.scrollIntoView({block:"start"});else if(rd)rd.scrollTop=0}};
   if(showChapterNow(code,ch))done();
   else{try{window.dispatchEvent(new CustomEvent("openBibleVerse",{detail:{code:code,chapter:ch,version:version()}}))}catch(e){}
     setTimeout(function(){hlCss();done()},350)}
@@ -333,7 +333,14 @@ function setOpen(o){
   document.documentElement.classList.toggle("otl-on",o);
   var b=$("button[data-otl]");if(b)b.setAttribute("aria-pressed",o?"true":"false");
   if(o){place();render()}}
-function place(){var h=$(".bible-hdr-pad");if(h){var bt=h.getBoundingClientRect().bottom;document.documentElement.style.setProperty("--otl-top",Math.max(0,bt)+"px")}}
+/* computer (user, 2026-12-23): the switch and the panel beside the text are one thing. Open stays open until it is
+   closed; closing it takes the dots out of the text too. A phone keeps its own way (the panel covers the text there). */
+function breed(){return innerWidth>=768&&innerHeight>500}
+function dicht(){if(breed())setOn(false);else setOpen(false)}
+/* the reading page is one layer of the browser; on a computer the panel stands in that layer, so everything that
+   opens from the header lies over it (user, 2026-12-23). On a phone it is a sheet over the whole page. */
+function laag(){var p=$("#otl-panel");if(!p)return;var rd=reader(),h=innerWidth>=768&&rd&&rd.closest(".fixed.inset-0")||document.body;if(p.parentElement!==h)h.appendChild(p)}
+function place(){laag();var h=$(".bible-hdr-pad");if(h){var bt=h.getBoundingClientRect().bottom;document.documentElement.style.setProperty("--otl-top",Math.max(0,bt)+"px")}}
 function button(){
   var par=$('button[aria-label="Parallel"]');if(!par)return;var pw=Math.round(par.getBoundingClientRect().width);if(pw>0)document.documentElement.style.setProperty("--otl-pw",pw+"px");
   var ex=$("button[data-otl]");
@@ -351,6 +358,8 @@ function markers(){
     E.forEach(function(e,i){e.sub.forEach(function(s,j){s.refs.forEach(function(r){if(r[0]===rt.ch)want.push({rt:rt,i:i,j:j,a:r[1],t:L(s.t)})})})})});
   sig=version()+(isEn()?"e":"n")+roots.map(function(r){return r.code+r.ch}).join(",")+"|"+want.length;
   if(sig===mkSig&&document.querySelectorAll(".otl-mkw").length===mkN)return;
+  /* the dots never move the line being read, also not when a chapter is added above it (user, 2026-12-23) */
+  var sc=reader(),anker=null,was=0;if(sc){var rand=sc.getBoundingClientRect().top;anker=[].filter.call(sc.querySelectorAll("sup[data-v],[data-pv]"),function(x){return x.getBoundingClientRect().top>=rand})[0]||null;if(anker)was=anker.getBoundingClientRect().top}
   [].forEach.call(document.querySelectorAll(".otl-mkw"),function(n){n.remove()});
   want.forEach(function(w){
     var vn=mapRange(w.rt.code,w.rt.ch,w.a,w.a)[0];var sup=w.rt.el.querySelector('sup[data-v="'+vn+'"]')||w.rt.el.querySelector('[data-pv="'+vn+'"]');if(!sup)return;
@@ -359,6 +368,7 @@ function markers(){
     d.innerHTML='<button type="button" class="otl-mk" data-mi="'+w.i+'" data-mj="'+w.j+'"><i class="'+evK(w.rt.code,DATA[w.rt.code][w.i]).trim()+'"></i>'+esc(w.t)+"</button>";
     d.firstChild.onclick=function(ev){ev.preventDefault();ev.stopPropagation();S.book=w.rt.code;S.ch=w.rt.ch;openCard(w.i,w.j)};
     wrap.parentElement.insertBefore(d,wrap)});
+  if(anker&&anker.isConnected){var d=anker.getBoundingClientRect().top-was;if(Math.abs(d)>.5)sc.scrollTop+=d}
   mkN=document.querySelectorAll(".otl-mkw").length;mkSig=sig}
 function tick(){
   bwSync();
@@ -366,12 +376,12 @@ function tick(){
   if(!rd||!r||!DATA[r.code]){
     var oldb=$("button[data-otl]");if(oldb)oldb.remove();
     [].forEach.call(document.querySelectorAll(".otl-mkw"),function(n){n.remove()});mkSig="";
-    if(S.open)setOpen(false);if(ES.open)evOpen(false);return}
-  css();css2();button();if(S.on)markers();else{if(document.querySelector(".otl-mkw"))rmMarkers();if(S.hl){S.hl=null;hlCss()}}updBtn();
+    if(S.open)setOpen(false);if(ES.open&&!ES.los)evOpen(false);return}
+  css();css2();button();if(S.on&&!S.open&&!ES.open&&breed()&&!document.querySelector("#otl-cscrim.show"))setOpen(true);if(S.on)markers();else{if(document.querySelector(".otl-mkw"))rmMarkers();if(S.hl){S.hl=null;hlCss()}}updBtn();
   if(!pending){try{var sp=sessionStorage.getItem("onk-tl-pend");if(sp){sessionStorage.removeItem("onk-tl-pend");var qq=sp.split(":");if(DATA[qq[0]])pending={code:qq[0],i:+qq[1],j:+qq[2]}}}catch(e){}}
   if(pending&&r.code===pending.code){var pd=pending;pending=null;S.book=pd.code;S.mode="ch";S.q="";setOpen(true);S.ch=r.ch;S.last=r.code+":"+r.ch;render();flashCard(pd.i,pd.j,15)}
   var en=isEn();if(lastEn!==null&&lastEn!==en){if(S.open)render();if(ES.open){evRender(true);if(ES.sel>=0)evSelect(ES.sel,false)}var csx=$("#otl-cscrim");if(csx&&csx.classList.contains("show"))chooseBuild()}lastEn=en;
-  if(S.open){place();var k=r.code+":"+r.ch;
+  if(S.open){if(!$("#otl-panel")){build();setOpen(true)}place();var k=r.code+":"+r.ch;
     if(k!==S.last&&!S.hl){S.book=r.code;S.ch=r.ch;S.last=k;S.sel=null;if(!S.q)render()}
     else if(k!==S.last){S.last=k}}}
 /* ---------- gebeurtenissen: keuzescherm + echte tijdlijn van links naar rechts ---------- */
@@ -612,11 +622,22 @@ function bookOptsHtml(){var ot=IDX.slice(0,39),nt=IDX.slice(39),o=function(l){re
   return '<optgroup label="'+T("Oude Testament","Old Testament")+'">'+o(ot)+'</optgroup><optgroup label="'+T("Nieuwe Testament","New Testament")+'">'+o(nt)+"</optgroup>"}
 function chooseBuild(){
   css2();var sc=$("#otl-cscrim");if(!sc){sc=document.createElement("div");sc.id="otl-cscrim";sc.className="otl-cscrim";document.body.appendChild(sc);
-    sc.addEventListener("click",function(e){if(e.target===sc){showChoose(false);return}var o=e.target.closest("[data-go]");if(o){var g=o.getAttribute("data-go");showChoose(false);if(g==="st")stam();else if(g==="ev")evOpen(true);else{evOpen(false);setOpen(true)}return}if(e.target.closest(".otl-cx"))showChoose(false)})}
+    sc.addEventListener("click",function(e){if(e.target===sc){showChoose(false);return}var o=e.target.closest("[data-go]");if(o){var g=o.getAttribute("data-go");showChoose(false);kies(g);return}if(e.target.closest(".otl-cx"))showChoose(false)})}
   sc.innerHTML='<div class="otl-choose" role="dialog" aria-label="'+T("Kies een weergave","Choose a view")+'"><button type="button" class="otl-cx" aria-label="'+T("Sluiten","Close")+'"><svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+
    "<h2>"+T("Kies een weergave","Choose a view")+'</h2><p class="sub">'+T("Gebeurtenissen en Tijdlijn laten hetzelfde bijbelboek zien. Stamboom laat de families zien.","Events and Timeline show the same Bible book. Family tree shows the families.")+"</p>"+
    '<div class="otl-opts"><button type="button" class="otl-opt" data-go="ev"><div class="otl-ill"><svg viewBox="0 0 220 78"><path d="M10 39h192" stroke-width="3"/><path d="M202 31l10 8-10 8z" fill="currentColor" stroke="none"/><circle cx="34" cy="39" r="6" fill="#fff"/><circle cx="82" cy="39" r="6" fill="#fff"/><circle cx="130" cy="39" r="6" fill="#fff"/><circle cx="178" cy="39" r="6" fill="#fff"/><rect x="18" y="8" width="40" height="18" rx="4"/><rect x="66" y="52" width="40" height="18" rx="4"/><rect x="114" y="8" width="40" height="18" rx="4"/><rect x="162" y="52" width="40" height="18" rx="4"/></svg></div><b>'+T("Gebeurtenissen","Events")+"</b><span>"+T("Een echte tijdlijn van links naar rechts. Wat gebeurde eerst, wat daarna, in de volgorde van het boek.","A real timeline from left to right. What happened first, what next, in the order of the book.")+"</span></button>"+
    '<button type="button" class="otl-opt" data-go="tl"><div class="otl-ill"><svg viewBox="0 0 220 78"><rect x="150" y="6" width="62" height="66" rx="8"/><path d="M158 20h46M158 34h38M158 48h44M158 62h30" stroke-width="2"/><path d="M12 20h120M12 34h96M12 48h110M12 62h80" stroke="#9aa7af"/></svg></div><b>'+T("Tijdlijn","Timeline")+"</b><span>"+T("Het paneel naast de tekst: titels en verzen per hoofdstuk of voor het hele boek, zoals nu.","The panel next to the text: titles and verses per chapter or for the whole book, as it is now.")+'</span></button><button type="button" class="otl-opt" data-go="st"><div class="otl-ill"><svg viewBox="0 0 220 78"><path d="M110 24v14M50 54V38h120v16M110 38v16" stroke-width="3"/><circle cx="110" cy="14" r="10" fill="#fff"/><circle cx="50" cy="64" r="10" fill="#fff"/><circle cx="110" cy="64" r="10" fill="#fff"/><circle cx="170" cy="64" r="10" fill="#fff"/></svg></div><b>'+T("Stamboom","Family tree")+"</b><span>"+T("Zoek een persoon en zie de voorouders en de nakomelingen, met het vers erbij.","Search a person and see the ancestors and the descendants, each with its verse.")+"</span></button></div></div>"}
+/* the chooser also opens from the menu Meer on any page; a choice then works from there */
+function kies(g){
+  if(g==="st"&&document.getElementById("root")){stam();return}
+  if(!document.getElementById("root")){location.href="/"+(g==="st"?T("stamboom","family-tree"):g==="ev"?T("gebeurtenissen","events"):T("bijbeltijdlijn","bible-timeline"))+"/";return}
+  if(g==="ev"){ES.los=!reader();evOpen(true);return}
+  if(reader()){evOpen(false);setOpen(true);return}
+  /* the timeline stands next to the text: to the Bible first */
+  var bij=[].filter.call(document.querySelectorAll("nav button, nav a"),function(x){return /^(Bijbel|Bible)$/.test(x.textContent.trim())})[0];if(bij)bij.click();
+  var n=0,t=setInterval(function(){if(reader()&&curRef()){clearInterval(t);setOpen(true)}else if(++n>50)clearInterval(t)},200)}
+window.__onkTLChoose=function(){css();showChoose(true)};
+new MutationObserver(function(ms){if(!S.on)return;for(var i=0;i<ms.length;i++){var a=ms[i].addedNodes;for(var j=0;j<a.length;j++){var n=a[j];if(n.nodeType===1&&n.getAttribute("data-otl")===null&&(n.matches("section[data-onk-sec],sup[data-v]")||n.querySelector("sup[data-v]"))){markers();return}}}}).observe(document.documentElement,{childList:true,subtree:true});
 function showChoose(o){if(o)chooseBuild();var s=$("#otl-cscrim");if(s)s.classList.toggle("show",o);var b=$("button[data-otl]");if(b)b.setAttribute("aria-pressed",o||S.open||ES.open?"true":"false")}
 function rmMarkers(){[].forEach.call(document.querySelectorAll(".otl-mkw"),function(n){n.remove()});mkSig=""}
 function updBtn(){var b=$("button[data-otl]");if(!b)return;b.setAttribute("aria-pressed",S.on?"true":"false");
@@ -624,7 +645,7 @@ function updBtn(){var b=$("button[data-otl]");if(!b)return;b.setAttribute("aria-
 function setOn(v){S.on=v;try{localStorage.setItem("onk-tl-on",v?"1":"0")}catch(e){}
   if(!v){if(S.open)setOpen(false);if(ES.open)evOpen(false);showChoose(false);rmMarkers();S.hl=null;S.sel=null;hlCss()}
   updBtn();if(v&&reader())markers()}
-function onBtn(){if(S.on){setOn(false);return}setOn(true);showChoose(true)}
+function onBtn(){if(S.on){setOn(false);return}if(!breed())setOn(true);showChoose(true)}
 function evBuild(){
   css2();if($("#otl-ev"))return;
   var d=document.createElement("div");d.id="otl-ev";d.className="oev";d.setAttribute("role","dialog");
@@ -654,7 +675,7 @@ function evOpen(o){
     var hn=$("#oev-hint");if(hn){hn.style.opacity="1";clearTimeout(ES.ht);ES.ht=setTimeout(function(){hn.style.opacity="0"},3500)}
     var f=-1;ENODES.forEach(function(n,i){if(f<0&&ES.cur&&n.code===ES.book&&n.all.some(function(x){return x[0]===ES.cur}))f=i});
     evSelect(f<0?0:f,true);var b=$("button[data-otl]");if(b)b.setAttribute("aria-pressed","true")}
-  else{var el=$("#otl-ev");if(el)el.classList.remove("show");ES.open=false;var b2=$("button[data-otl]");if(b2)b2.setAttribute("aria-pressed",S.open?"true":"false")}}
+  else{var el=$("#otl-ev");if(el)el.classList.remove("show");ES.open=false;ES.los=false;var b2=$("button[data-otl]");if(b2)b2.setAttribute("aria-pressed",S.open?"true":"false")}}
 function evRender(keep){
   var d=$("#otl-ev");if(!d)return;
   $("#oev-ttl").textContent=T("Gebeurtenissen","Events");
@@ -702,8 +723,14 @@ function evSelect(i,center){
   $("#oev-det").innerHTML='<div class="oev-num">'+(i+1)+'</div><div class="oev-tx"><div class="oev-tt">'+esc(nd.t)+'</div><div class="oev-ee">'+(nd.ev!==nd.t?esc(nd.ev)+", "+T("gebeurtenis","event"):T("Gebeurtenis","Event"))+" "+(i+1)+" "+T("van","of")+" "+ENODES.length+'</div><div class="oev-chips">'+nd.all.slice(0,innerWidth<768?4:8).map(function(r,k){return '<button type="button" class="oev-chip" data-k="'+k+'">'+refLabel(r)+"</button>"}).join("")+(nd.all.length>(innerWidth<768?4:8)?'<span class="oev-chip">+'+(nd.all.length-(innerWidth<768?4:8))+"</span>":"")+'</div></div><div class="oev-btns">'+(nd.sub&&signedIn()?'<button type="button" class="oev-b2 oev-fvb'+(isFav(nd.code,nd.sub)?" on":"")+'" id="oev-fvb" aria-label="'+favLabel(isFav(nd.code,nd.sub))+'" title="'+favLabel(isFav(nd.code,nd.sub))+'">'+STAR(isFav(nd.code,nd.sub))+"</button>":"")+'<button type="button" class="oev-b2" id="oev-dp"'+(i===0?" disabled":"")+' aria-label="'+T("Vorige","Previous")+'">'+(innerWidth<768?"\u2039":T("Vorige","Previous"))+'</button><button type="button" class="oev-b2" id="oev-dn"'+(i===ENODES.length-1?" disabled":"")+' aria-label="'+T("Volgende","Next")+'">'+(innerWidth<768?"\u203a":T("Volgende","Next"))+'</button><button type="button" class="oev-b2 pr" id="oev-rd">'+T("Lees in de tekst","Read in the text")+"</button></div>";
   var fb=$("#oev-fvb");if(fb)fb.onclick=function(){evToggle(i)};
   $("#oev-dp").onclick=function(){evSelect(i-1,true)};$("#oev-dn").onclick=function(){evSelect(i+1,true)};
-  function readRef(r){var code=nd.code||ES.book;evOpen(false);S.sel=null;goTo(code,r[0],r[1],r[2])}
-  $("#oev-rd").onclick=function(){readRef(nd.all[0])};
+  function readRef(r){var code=nd.code||ES.book;evOpen(false);S.sel=null;if(breed()&&reader())setOpen(true);goTo(code,r[0],r[1],r[2])}
+  /* "Read in the text" opens every verse of this card, not only the first reference */
+  $("#oev-rd").onclick=function(){var code=nd.code||ES.book,L=[];
+    nd.all.slice().sort(function(x,y){return x[0]-y[0]||x[1]-y[1]}).forEach(function(r){var l=L[L.length-1];if(l&&l[0]===r[0]&&r[1]<=l[2]+1)l[2]=Math.max(l[2],r[2]);else L.push([r[0],r[1],r[2]])});
+    if(L.length===1){readRef(L[0]);return}
+    if(breed())setOn(true);
+    var p=L.map(function(r){var m=mapRange(code,r[0],r[1],r[2]);return code+"."+r[0]+"."+m[0]+(m[1]>m[0]?"-"+m[1]:"")});
+    location.href=(window.__onkRoot||"/")+"?ref="+p[0]+"&ook="+p.slice(1).join(",")+"&v="+version()};
   [].forEach.call($("#oev-det").querySelectorAll(".oev-chip[data-k]"),function(b){b.onclick=function(){readRef(nd.all[+b.getAttribute("data-k")])}});
   if(center){var el=$('.oev-n[data-i="'+i+'"]'),sc=$("#oev-sc");if(el)sc.scrollTo({left:el.offsetLeft-sc.clientWidth/2+el.offsetWidth/2,behavior:"smooth"})}
   setTimeout(evZie,500)}

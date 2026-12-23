@@ -1,9 +1,9 @@
 /* Bible map: links the app to the map (/3d-interactief/). Loaded by bible.js and onk-tabs.js.
- * 1. The menu Meer (row "Bijbelkaart" under Onderwerpen), the saved timeline favourites on Bewaard (pin next to the star), the view chooser ("Kaart"), the events view (button in the bar below) and the panel (pin next to a title).
+ * 1. The menu Meer (row "Ontdek de Bijbel" under Onderwerpen, it opens the view chooser), the saved timeline favourites on Bewaard (pin next to the star), the view chooser ("Kaart"), the events view (button in the bar below) and the panel (pin next to a title).
  * 2. window.__onkPlek: the place picker and the link of a place, used by posts, replies (community-nieuw.js) and reading groups (bible.js). */
 (function () {
   if (window.__onkKaart) return; window.__onkKaart = 1;
-  var fs = document.createElement("script"); fs.async = true; fs.src = "/3d-interactief/favorieten.js?v=94f4606cae"; document.head.appendChild(fs);   // favourites per account
+  var fs = document.createElement("script"); fs.async = true; fs.src = "/3d-interactief/favorieten.js?v=25e1d4901c"; document.head.appendChild(fs);   // favourites per account
   var en = function () { return (window.__onkLocale || document.documentElement.lang || "nl").toLowerCase().indexOf("en") === 0; };
   var T = function (n, e) { return en() ? e : n; };
   var PIN = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>';
@@ -12,7 +12,7 @@
     var m = (new URLSearchParams(location.search).get("ref") || "").match(/^([0-9A-Z]{3})\.(\d+)(?:\.(\d+))?/); return m ? "v=" + m[1] + "." + m[2] + (m[3] ? "." + m[3] : "") : "";
   }
   var st = document.createElement("style");
-  st.textContent = ".otl-choose .otl-opts{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important}.onk-kp{border:0;background:none;padding:0;width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;color:var(--header,#29546c);cursor:pointer;flex:none}.onk-kp:hover{background:var(--paper-deep,#eaeef0)}.onk-bw-row>button.onk-kpb{width:34px!important;min-width:34px!important;height:34px!important;margin:0!important;padding:0!important;color:rgb(41,84,108)!important}.onk-kb{display:inline-flex!important;align-items:center;gap:6px}@media(max-width:519px){.otl-choose .otl-opts{grid-template-columns:1fr!important}}";
+  st.textContent = ".otl-choose h2,.otl-choose p.sub{text-align:left!important}.otl-choose .otl-opts{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important}.onk-kp{border:0;background:none;padding:0;width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;color:var(--header,#29546c);cursor:pointer;flex:none}.onk-kp:hover{background:var(--paper-deep,#eaeef0)}.onk-bw-row>button.onk-kpb{width:34px!important;min-width:34px!important;height:34px!important;margin:0!important;padding:0!important;color:rgb(41,84,108)!important}.onk-kb{display:inline-flex!important;align-items:center;gap:6px}@media(max-width:519px){.otl-choose .otl-opts{grid-template-columns:1fr!important}}";
   document.head.appendChild(st);
   /* the name of the place or person that was opened on the map is marked in the Bible text. No change to the text itself: CSS highlights. */
   var gl = null, glR = [], glOn = 0, glN = -1; try { gl = JSON.parse(sessionStorage.getItem("onk-kaart-geel")); sessionStorage.removeItem("onk-kaart-geel"); } catch (e) { }
@@ -36,20 +36,8 @@
     });
     if (glR.length) { var H = new Highlight(); glR.forEach(function (r) { H.add(r); }); H.priority = 5; CSS.highlights.set("onk-naam", H); }
   }
-  /* the family tree of the people in an event: an icon next to the pin */
-  var BOOM = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M12 7.500V12M6 16.500V12h12v4.500"/></svg>', WIE = null, wieL = 0;
-  function wie(f) { if (WIE) return true; if (wieL || !window.__onkTLStam) return false; wieL = 1; var s = document.querySelector('script[src*="boektijdlijn.js"]'), q = s && s.src.split("?")[1]; fetch("/boektijdlijn/stam-wie.json" + (q ? "?" + q : "")).then(function (r) { return r.json(); }).then(function (d) { WIE = d; }).catch(function () { }); return false; }
-  function boom(n, cl) { var p = document.createElement("button"); p.type = "button"; p.className = cl; p.innerHTML = BOOM; p.setAttribute("data-boom", ""); p.title = T("Stamboom", "Family tree"); p.setAttribute("aria-label", p.title); p.onclick = function (e) { e.preventDefault(); e.stopPropagation(); window.__onkTLStam(n); }; return p; }
-  function echt(l) { return l.filter(function (x) { return x[0] !== "~"; }); }   // "~": nobody in the event itself, so no family tree button
-  function bomen() {
-    var c = document.querySelectorAll(".otl-panel .otl-chips .onk-kp:not([data-boom]):not([data-bk])"), o = document.querySelectorAll("[data-otl-open] ~ .onk-kpb:not([data-boom]):not([data-bk])"), b = document.querySelector("#oev-det .oev-btns [data-kaart]:not([data-bk])");
-    if (!c.length && !o.length && !b || !wie()) return;
-    [].forEach.call(c, function (p) { p.setAttribute("data-bk", ""); var f = p.parentNode.querySelector(".otl-chip[data-code]"), n = WIE[f.getAttribute("data-code") + "." + f.getAttribute("data-i") + "." + f.getAttribute("data-j")]; if (n && echt(n).length) p.insertAdjacentElement("afterend", boom(echt(n), "onk-kp")); });
-    [].forEach.call(o, function (p) { p.setAttribute("data-bk", ""); var f = p.parentNode.querySelector("[data-otl-open]"), n = WIE[f.getAttribute("data-otl-open").replace(/:/g, ".")]; if (n && echt(n).length) p.insertAdjacentElement("afterend", boom(echt(n), p.className)); });
-    if (b) { b.setAttribute("data-bk", ""); var k = window.__onkTLNode ? window.__onkTLNode() : [], n = []; k.forEach(function (x) { (WIE["@" + x] || []).forEach(function (y) { if (n.indexOf(y) < 0) n.push(y); }); }); n = echt(n).slice(0, 8); if (n.length) { var e = boom(n, "oev-b2 onk-kb"); e.insertAdjacentHTML("beforeend", "<span>" + T("Stamboom", "Family tree") + "</span>"); b.insertAdjacentElement("afterend", e); } }
-  }
   function tick() {
-    geel(); bomen();
+    geel();
     var o = document.querySelector(".otl-choose .otl-opts");
     if (o && !o.querySelector("[data-kaart]")) {
       o.insertAdjacentHTML("beforeend", '<button type="button" class="otl-opt" data-kaart=""><div class="otl-ill"><svg viewBox="0 0 220 78"><circle cx="110" cy="39" r="31"/><path d="M79 39h62M110 8c11 10 14 21 14 31s-3 21-14 31c-11-10-14-21-14-31s3-21 14-31z" stroke="#9aa7af" stroke-width="1.600"/><path d="M122 38s9-8 9-15a9 9 0 0 0-18 0c0 7 9 15 9 15z" fill="#fff"/><circle cx="122" cy="23" r="3"/></svg></div><b>' + T("Kaart", "Map") + "</b><span>" + T("Alle gebeurtenissen op de wereldkaart, met locaties en verwante gedeelten.", "All events on the world map, with locations and related passages.") + "</span></button>");
@@ -74,6 +62,17 @@
     });
   }
   setInterval(tick, 350);
+  /* "Ontdek de Bijbel": the chooser with the four views, on the page you are on */
+  function ontdek() {
+    var bg = document.querySelector(".onk-more-bg"); if (bg) bg.click();
+    var toon = function () { window.__onkTLChoose(); tick(); };
+    if (window.__onkTLChoose) return toon();
+    if (!document.querySelector('script[src*="boektijdlijn.js"]')) {
+      var me = document.querySelector('script[src*="bible.js"],script[src*="koppeling.js"]'), tg = me && me.src.match(/[?&]v=([A-Za-z0-9]+)/), sc = document.createElement("script");
+      sc.src = (window.__onkRoot || "/") + "boektijdlijn/boektijdlijn.js" + (tg ? "?v=" + tg[1] : ""); document.head.appendChild(sc);
+    }
+    var n = 0, t = setInterval(function () { if (window.__onkTLChoose) { clearInterval(t); toon(); } else if (++n > 100) clearInterval(t); }, 100);
+  }
   /* menu Meer: the row under Onderwerpen, a copy of that row so it always has the look of the menu */
   function meer() {
     var m = document.querySelector(".onk-more"); if (!m) return;
@@ -81,9 +80,9 @@
     if (!o) { if (own) own.remove(); return; }
     if (own && own.previousElementSibling === o) return; if (own) own.remove();
     var k = o.cloneNode(true), t = k.querySelector(".onk-more-t"), g = k.querySelector(".onk-more-ic svg"); k.setAttribute("data-onk-kaart", "");
-    t.textContent = t.textContent.trim() === "Topics" ? "Bible map" : "Bijbelkaart";
+    t.textContent = t.textContent.trim() === "Topics" ? "Explore the Bible" : "Ontdek de Bijbel";
     g.innerHTML = '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.300 6.400-3.900 9c-2.600-2.600-3.900-5.600-3.900-9S9.400 5.600 12 3z"/>';
-    k.onclick = function () { go(""); }; o.insertAdjacentElement("afterend", k);
+    k.onclick = ontdek; o.insertAdjacentElement("afterend", k);
   }
   /* ---------- place picker ---------- */
   var esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
