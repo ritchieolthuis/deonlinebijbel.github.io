@@ -3,7 +3,7 @@
  * 2. window.__onkPlek: the place picker and the link of a place, used by posts, replies (community-nieuw.js) and reading groups (bible.js). */
 (function () {
   if (window.__onkKaart) return; window.__onkKaart = 1;
-  var fs = document.createElement("script"); fs.async = true; fs.src = "/3d-interactief/favorieten.js?v=eb4e672346"; document.head.appendChild(fs);   // favourites per account
+  var fs = document.createElement("script"); fs.async = true; fs.src = "/3d-interactief/favorieten.js?v=378b432599"; document.head.appendChild(fs);   // favourites per account
   var en = function () { return (window.__onkLocale || document.documentElement.lang || "nl").toLowerCase().indexOf("en") === 0; };
   var T = function (n, e) { return en() ? e : n; };
   var PIN = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>';

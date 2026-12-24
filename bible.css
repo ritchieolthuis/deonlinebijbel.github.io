@@ -4382,3 +4382,28 @@ html.onk-post nav.onk-tabbar>button.onk-tab:nth-of-type(4) .onk-tab-badge{displa
 
 /*onk-badge-leeg: not earned is clearly empty next to a full badge*/.onk-badge-leeg{filter:none!important}.onk-badge-leeg svg{opacity:.38;display:block}.onk-badge-leeg{border-radius:50%;outline:2px dashed #9aa7af;outline-offset:2px;background:var(--surface,#fff);line-height:0}.onk-eind-badge{flex:none;line-height:0}
 .onk-eind-lijst{padding-right:5px}
+
+/*onk-rij-badge*/.onk-sl-badge{flex:none;width:28px;display:flex;justify-content:center;align-items:center;line-height:0}@media (max-width:360px){.onk-sl-badge{width:24px}.onk-sl-badge svg{width:24px;height:24px}}
+
+/*onk-rij-smal: on a phone the row stays on one line; the name never breaks*/@media (max-width:480px){.onk-sl-list .onk-sl-row{gap:7px}.onk-sl-list .onk-sl-x{width:26px;height:26px;margin-left:0}.onk-sl-list .onk-sl-x svg{width:12px;height:12px}.onk-sl-list .onk-sl-col{width:16px;height:16px}.onk-sl-list .onk-sl-pc{min-width:32px}.onk-sl-list .onk-sl-badge,.onk-sl-list .onk-sl-badge svg{width:22px}.onk-sl-list .onk-sl-badge svg{height:22px}.onk-sl-list .onk-sl-name{gap:5px;white-space:nowrap}.onk-sl-list .onk-sl-who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;overflow-wrap:normal}.onk-sl-list .onk-sl-sub{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media (max-width:360px){.onk-sl-list .onk-sl-row{gap:6px}.onk-sl-list .onk-sl-col:not(.is-me),.onk-sl-list .onk-sl-me{display:none}.onk-sl-list .onk-sl-prof .onk-sl-av{width:30px;height:30px}}
+
+/*onk-plan-knoppen-onder-elkaar (2026-12-23, user): on a phone the plan buttons stand under each other, as wide as the photo*/@media (max-width:640px){.onk-lp.onk-lp-detail .onk-lp-headrow>.onk-lp-actwrap{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;width:100%!important;gap:8px}.onk-lp.onk-lp-detail .onk-lp-headrow>.onk-lp-actwrap>*{flex:none!important;width:100%!important;max-width:none!important;margin:0!important;order:0}.onk-lp.onk-lp-detail .onk-lp-headrow>.onk-lp-actwrap>button,.onk-lp.onk-lp-detail .onk-lp-headrow>.onk-lp-actwrap .onk-lp-herstart>*,.onk-lp.onk-lp-detail .onk-lp-headrow>.onk-lp-actwrap .onk-vis>button{width:100%!important;height:44px!important;min-height:44px!important;justify-content:center;text-align:center}.onk-lp.onk-lp-detail .onk-lp-headrow>.onk-lp-actwrap .onk-lp-gesloten{text-align:center!important}}
+
+/*onk-lp-kaart-telefoon (2026-12-23, user): title on top (no second day count), bigger photo on the left, save above Start*/
+@media(max-width:640px){
+.onk-lp-list ul.onk-lp-grid>li.onk-lp-row.onk-lp-card:not(.onk-lp-own):not(:has(>.onk-plan-own)){grid-template-columns:minmax(0,1fr) 104px!important;grid-template-rows:auto auto auto!important;column-gap:12px!important;row-gap:8px!important;padding:10px!important;align-items:center!important}
+.onk-lp-list ul.onk-lp-grid>li.onk-lp-row.onk-lp-card:not(.onk-lp-own):not(:has(>.onk-plan-own))>:nth-child(2){grid-column:1/-1!important;grid-row:1!important;justify-self:stretch!important;text-align:left;min-width:0;margin:0!important;padding:0 0 0 2px!important}
+.onk-lp-list ul.onk-lp-grid>li.onk-lp-row.onk-lp-card:not(.onk-lp-own):not(:has(>.onk-plan-own))>:nth-child(2)>span:nth-child(2){display:none!important}
+.onk-lp-list ul.onk-lp-grid>li.onk-lp-row.onk-lp-card:not(.onk-lp-own):not(:has(>.onk-plan-own))>.onk-plan-photo:nth-child(1){grid-column:1!important;grid-row:2/4!important;width:100%!important;height:100px!important;min-height:0!important;align-self:center!important}
+.onk-lp-list ul.onk-lp-grid>li.onk-lp-row.onk-lp-card:not(.onk-lp-own):not(:has(>.onk-plan-own))>.onk-plan-photo img{width:100%!important;height:100%!important;object-fit:cover}
+.onk-lp-list ul.onk-lp-grid>li.onk-lp-row.onk-lp-card:not(.onk-lp-own):not(:has(>.onk-plan-own))>button[aria-pressed]{grid-column:2!important;grid-row:2!important;justify-self:end!important;align-self:end!important;width:104px!important;height:40px!important;margin:0!important;border:1px solid rgba(29,43,51,.15)!important;border-radius:999px!important;display:flex!important;align-items:center;justify-content:center}
+.onk-lp-list ul.onk-lp-grid>li.onk-lp-row.onk-lp-card:not(.onk-lp-own):not(:has(>.onk-plan-own))>:last-child:not([aria-pressed]):not(.min-w-0):not(.onk-plan-photo){grid-column:2!important;grid-row:3!important;justify-self:end!important;align-self:start!important;width:104px!important;margin:0!important}
+.onk-lp-list ul.onk-lp-grid>li.onk-lp-row.onk-lp-card:not(.onk-lp-own):not(:has(>.onk-plan-own))>button:last-child:not([aria-pressed]){height:40px!important}
+.onk-lp-list ul.onk-lp-grid>li.onk-lp-row.onk-lp-card:not(.onk-lp-own):not(:has(>.onk-plan-own))>.onk-season-out{grid-column:1/-1!important;grid-row:4!important}
+.onk-lp-list ul.onk-lp-grid>li.onk-lp-row.onk-lp-card:not(.onk-lp-own):not(:has(>.onk-plan-own)):has(>.onk-plan-photo img[src^="data:"])>.onk-plan-photo:nth-child(1){display:none!important}
+}
+
+/*onk-deelkaart*/.onk-lpd-kaart{margin-left:auto;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(29,43,51,.15);background:var(--surface,#fff);color:var(--terracotta,#29546C);font:600 14px/1 Inter,system-ui,sans-serif;text-decoration:none;white-space:nowrap;flex:none}.onk-lpd-kaart:hover{background:var(--paper-deep,#eaeef0)}.onk-lpd-kaart.is-dicht{color:var(--ink-muted,#9aa7af);cursor:default}.onk-lpd-kaart.is-dicht:hover{background:var(--surface,#fff)}.onk-lpd-kop{flex-wrap:wrap}
+
+/*onk-reis-knop*/.onk-lpd-kaart+.onk-lpd-reis{margin-left:0}.onk-lpd-reis:only-of-type{margin-left:auto}
