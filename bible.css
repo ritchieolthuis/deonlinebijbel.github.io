@@ -4491,3 +4491,7 @@ html .otl-mkw .otl-mk:disabled::after{display:none}
 
 /*onk-logo-een-rij (2026-12-25, gebruiker: logo op telefoon): logo en knoppen altijd op een rij, ook op smalle schermen; het logo krimpt mee*/@media (max-width:479px){html #root div:has(> .bible-logo-spacer):has(> button.bible-logo-left){flex-wrap:nowrap}html #root div:has(> button.bible-logo-left) > .bible-logo-spacer{flex:1 1 0!important;width:auto!important;min-width:0}}
 @media (max-width:339px){html #root div:has(> button.bible-logo-left) > .ml-auto{transform:scale(.86);transform-origin:right center}}
+
+/*onk-tl-schakelaar*/.onk-mm .onk-mm-sw{margin-left:auto;flex:none;position:relative;width:44px;height:26px;border-radius:999px;background:#cfd8dd}.onk-mm .onk-mm-sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .15s}.onk-mm .onk-mm-sw.aan{background:#29546C}.onk-mm .onk-mm-sw.aan::after{left:21px}
+
+/*onk-gemeenschap-geen-lege-ruimte (2026-12-25): op telefoon geen leeg vlak onder de kop*/@media (max-width:767px){html #root div.overflow-y-auto:has(> .onk-feedhost){padding-top:6px!important}}
