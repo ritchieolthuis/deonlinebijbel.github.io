@@ -150,6 +150,10 @@ html.onk-anim .onk-more-row:nth-child(10){animation-delay:.48s}
   .onk-sugg .onk-tab .onk-sg-ic, .onk-home-panel .onk-tab .onk-sg-ic{width:38px;height:38px;border-radius:12px}
   .onk-sugg .onk-tab[hidden], .onk-home-panel .onk-tab[hidden]{display:none}
 }
+/* Het Meer-paneel blijft op mobiel boven de vaste Bijbelzoekbalk liggen. */
+@media (max-width:767px){
+  .onk-more{z-index:60!important}
+}
 @media (max-width:400px){
   .onk-sugg .onk-tab, .onk-home-panel .onk-tab{font-size:11px;padding-left:0;padding-right:0;letter-spacing:-.01em}
 }
