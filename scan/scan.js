@@ -1081,14 +1081,28 @@
   /* ---------- De scanner ---------- */
   var S = null; /* actieve sessie */
 
-  function open() {
+  var CSSPLAN = ".osc-plan-mode .osc-linkbox,.osc-plan-mode .osc-tips{display:none}" +
+    ".osc-plan{width:100%;background:var(--surface,#fff);border:1px solid rgba(29,43,51,.1);border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(29,43,51,.1);flex:none;box-sizing:border-box}" +
+    ".osc-ph{font:600 14px Inter,system-ui,sans-serif;color:var(--ink,#1d2b33)}" +
+    ".osc-plan ul{list-style:none;margin:6px 0 10px;padding:0;max-height:22vh;overflow-y:auto}" +
+    ".osc-plan li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(29,43,51,.08);font:500 14px Inter,system-ui,sans-serif;color:var(--ink,#1d2b33)}" +
+    ".osc-pn{flex:1;min-width:0}.osc-pc{color:var(--ink-muted,#9aa7af);font-size:13px}.osc-plan li.half .osc-pc{color:var(--terracotta,#29546C);font-weight:600}" +
+    ".osc-pk{width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(29,43,51,.2);display:flex;align-items:center;justify-content:center;color:transparent;flex:none}.osc-pk svg{width:14px;height:14px}" +
+    ".osc-plan li.on .osc-pk{background:var(--terracotta,#29546C);border-color:var(--terracotta,#29546C);color:#fff}" +
+    ".osc-need{margin-top:6px;font:600 13px/1.4 Inter,system-ui,sans-serif;color:var(--terracotta,#29546C)}.osc-need[hidden]{display:none}" +
+    ".osc-plan .osc-plan-go{width:100%;display:block}.osc-plan .osc-plan-go:disabled{opacity:.45;box-shadow:none;cursor:default}";
+
+  function open(opts) {
     if (S) return;
+    var plan = opts && opts.plan && opts.plan.parts && opts.plan.parts.length ? opts.plan : null;
+    /* Delen-plan: parts is eerst leeg en krijgt de hoofdstukken die op de beelden staan (pool = alles wat nog open is, in planvolgorde). */
+    if (plan && plan.free && !plan.pool) plan = { free: true, pool: plan.parts, parts: [], apply: plan.apply };
     var importOnly = !isPhoneDevice();
     if (!document.getElementById("osc-css")) {
-      var st = document.createElement("style"); st.id = "osc-css"; st.textContent = CSS + CSS2; document.head.appendChild(st);
+      var st = document.createElement("style"); st.id = "osc-css"; st.textContent = CSS + CSS2 + CSSPLAN; document.head.appendChild(st);
     }
     var root = document.createElement("div");
-    root.className = "osc-root" + (importOnly ? " osc-import-only" : "");
+    root.className = "osc-root" + (importOnly ? " osc-import-only" : "") + (plan ? " osc-plan-mode" : "");
     root.setAttribute("role", "dialog"); root.setAttribute("aria-modal", "true");
     root.setAttribute("aria-label", L("Bijbel scannen", "Scan the Bible"));
     root.innerHTML =
@@ -1123,6 +1137,255 @@
     S = { root: root, stream: null, closed: false, busy: false, frozen: false, timer: 0, last: null, stable: 0, prefer: "sv", reduced: false };
     try { var dv = localStorage.getItem("bible-default-version"); if (dv && VERS.some(function (v) { return v.key === dv; })) S.prefer = dv; else if (isEn()) S.prefer = "kjv"; } catch (e) {}
     var me = S;
+    me.plan = plan; me.planHit = {}; me.planSeen = {}; me.planTexts = []; me.planHead = {}; me.planBg = {}; me.twins = {};
+    if (plan) fetch(ROOT + "scan/tweelingen.json").then(function (r) { return r.json(); }).then(function (d) { me.twins = d; if (!me.closed && me.planBg) planPaint(); }).catch(function () {});
+    if (plan) {
+      root.setAttribute("aria-label", L("Leesplan scannen", "Scan your reading plan"));
+      root.querySelector(".osc-top h2").textContent = L("Leesplan scannen", "Scan your reading");
+      root.querySelector(".osc-hint").textContent = importOnly ? L("Kies een video of foto's van je eerste en laatste bladzijde. Alles ertussen telt mee.", "Choose a video or photos of your first and last page. Everything in between counts.") : L("Film je eerste en laatste bladzijde, houd elke even stil. Alles ertussen telt mee.", "Film your first and last page, holding each still for a moment. Everything in between counts.");
+      var pbox = document.createElement("div"); pbox.className = "osc-plan"; pbox.hidden = true;
+      pbox.innerHTML = '<div class="osc-ph"></div><div class="osc-need" hidden></div><ul></ul><button type="button" class="osc-go osc-plan-go" disabled></button>';
+      root.querySelector(".osc-below").appendChild(pbox);
+      root.querySelector(".osc-tips").hidden = true;
+      var file = root.querySelector(".osc-pick input"); file.setAttribute("multiple", ""); file.setAttribute("accept", "image/*,video/*");
+      if (importOnly) { root.querySelector(".osc-et").textContent = L("Kies een video of foto's", "Choose a video or photos"); root.querySelector(".osc-eh").textContent = ""; }
+    }
+    /* Leesplanmodus leest een hele bladzijde met kleine letters: niet hard zwart-wit maken (dan blijft er niets over), maar grijs en vergroot. */
+    function planCanvas(src, sw, sh, crop) {
+      var k = crop || { x: 0, y: 0, w: sw, h: sh }, sc = Math.min(3, ((arguments[4] || 0) >= 1600 ? 3200 : 2400) / Math.max(k.w, k.h));
+      var c = document.createElement("canvas"); c.width = Math.round(k.w * sc); c.height = Math.round(k.h * sc);
+      var x = c.getContext("2d"); x.imageSmoothingQuality = "high";
+      try { x.filter = "grayscale(1) contrast(1.15)"; } catch (e) {}
+      x.drawImage(src, k.x, k.y, k.w, k.h, 0, 0, c.width, c.height);
+      /* Schaduw en papierkleur wegdelen (papier wordt wit, letters blijven grijs) en de letters iets verscherpen. */
+      var W2 = c.width, H2 = c.height, im = x.getImageData(0, 0, W2, H2), d = im.data, n = W2 * H2, g = new Uint8Array(n), i;
+      for (i = 0; i < n; i++) g[i] = d[i * 4];
+      var B = 24, bw = Math.ceil(W2 / B), bh = Math.ceil(H2 / B), bg = new Float32Array(bw * bh), bx, by, yy, xx;
+      for (by = 0; by < bh; by++) for (bx = 0; bx < bw; bx++) {
+        var max = 0;
+        for (yy = by * B; yy < Math.min(H2, (by + 1) * B); yy += 3) for (xx = bx * B; xx < Math.min(W2, (bx + 1) * B); xx += 3) if (g[yy * W2 + xx] > max) max = g[yy * W2 + xx];
+        bg[by * bw + bx] = Math.max(max, 40);
+      }
+      var rows = new Float32Array(H2);
+      for (yy = 0; yy < H2; yy++) {
+        var fy = Math.min(bh - 1, Math.max(0, yy / B - 0.5)), y0 = fy | 0, y1 = Math.min(bh - 1, y0 + 1), wy = fy - y0;
+        for (xx = 0; xx < W2; xx++) {
+          var fx = Math.min(bw - 1, Math.max(0, xx / B - 0.5)), x0 = fx | 0, x1 = Math.min(bw - 1, x0 + 1), wx = fx - x0;
+          var p = (bg[y0 * bw + x0] * (1 - wx) + bg[y0 * bw + x1] * wx) * (1 - wy) + (bg[y1 * bw + x0] * (1 - wx) + bg[y1 * bw + x1] * wx) * wy;
+          i = yy * W2 + xx;
+          var blur = xx > 1 && xx < W2 - 2 && yy > 1 && yy < H2 - 2 ? (g[i - 2] + g[i + 2] + g[i - 2 * W2] + g[i + 2 * W2]) / 4 : g[i];
+          var v = ((g[i] + 1.2 * (g[i] - blur)) / p) * 255;
+          v = v > 225 ? 255 : v < 0 ? 0 : v;
+          d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v;
+          if (v < 150) rows[yy]++;
+        }
+      }
+      x.putImageData(im, 0, 0);
+      c.__dark = rows;
+      return c;
+    }
+    /* ---------- Leesplanmodus: alleen de verzen van deze dag zoeken, over meerdere beelden opgeteld ---------- */
+    function planVerses(p, ix) {
+      var bi = -1; ix.books.forEach(function (b, i) { if (b.code === p.code) bi = i; });
+      if (bi < 0) return null;
+      var n = ix.books[bi].ch[p.chapter - 1] || 0, a = p.from || 1, z = Math.min(p.to || n, n);
+      return { bi: bi, from: a, to: z };
+    }
+    function bigrams(t) { var w = tok(t), out = [], i; for (i = 0; i + 1 < w.length; i++) out.push(w[i] + " " + w[i + 1]); return out; }
+    function planTexts() {
+      if (me.planIdx) return me.planIdx;
+      var list = [];
+      loaded.forEach(function (ix) {
+        plan.parts.forEach(function (p, pi) {
+          var r = planVerses(p, ix); if (!r) return;
+          for (var v = r.from; v <= r.to; v++) {
+            var t = verseText({ version: ix.ver.key, code: p.code, chapter: p.chapter, verseStart: v, verseEnd: v });
+            var g = bigrams(t).filter(function (x, i, a) { return a.indexOf(x) === i; });
+            if (g.length) list.push({ id: ix.ver.key + "|" + pi + "|" + v, pi: pi, v: v, g: g });
+          }
+        });
+      });
+      if (list.length) me.planIdx = list;
+      return list;
+    }
+    /* Eerste en laatste bladzijde is genoeg (besluit gebruiker): is het begin en het einde van een doorlopend stuk van deze dag gezien
+       (een of meer opeenvolgende hoofdstukken), dan telt alles ertussen mee. Nooit buiten de verzen van deze dag. */
+    function planSpans(sv) {
+      var runs = [], full = {}; me.planNeed = "";
+      if (!sv) return full;
+      planOrder().forEach(function (pi) {
+        var p = plan.parts[pi], r = planVerses(p, sv); if (!r) return;
+        var n = sv.books[r.bi].ch[p.chapter - 1], run = runs[runs.length - 1];
+        if (!(run && run.code === p.code && run.ch + 1 === p.chapter && run.whole && r.from === 1)) { run = { code: p.code, list: [] }; runs.push(run); }
+        run.ch = p.chapter; run.whole = r.to === n;
+        for (var v = r.from; v <= r.to; v++) run.list.push({ pi: pi, v: v });
+      });
+      runs.forEach(function (run) {
+        var l = run.list, edge = Math.min(3, l.length), head = false, tail = false, i;
+        var saw = function (x) { return !!(me.planSeen[x.pi] && me.planSeen[x.pi][x.v]); };
+        for (i = 0; i < edge; i++) { if (saw(l[i])) head = true; if (saw(l[l.length - 1 - i])) tail = true; }
+        /* Doorlopende tekst: tussen twee herkende plekken (hoogstens 40 verzen uit elkaar) staat alles op de gefilmde bladzijden. Alleen plekken
+           met een tweede herkend vers vlakbij tellen als anker, zodat een los, toevallig vers nooit een heel stuk aanvult. */
+        var at = [], k, m;
+        for (k = 0; k < l.length; k++) if (saw(l[k])) at.push(k);
+        at = at.filter(function (p, n) { return (n > 0 && p - at[n - 1] <= 5) || (n < at.length - 1 && at[n + 1] - p <= 5); });
+        for (k = 0; k + 1 < at.length; k++) if (at[k + 1] - at[k] <= 40) for (m = at[k]; m <= at[k + 1]; m++) full[l[m].pi + ":" + l[m].v] = 1;
+        if (at.length && at[0] <= 3) for (m = 0; m < at[0]; m++) full[l[m].pi + ":" + l[m].v] = 1;
+        if (at.length && l.length - 1 - at[at.length - 1] <= 3) for (m = at[at.length - 1]; m < l.length; m++) full[l[m].pi + ":" + l[m].v] = 1;
+        if (!(head && tail)) return;
+        /* Steekproef tegen overslaan: ontbreekt er veel tussen begin en einde, dan moet ook een willekeurige bladzijde uit het midden in beeld zijn. */
+        var gap = l.filter(function (x) { return !saw(x) && !full[x.pi + ":" + x.v]; });
+        if (gap.length > 40) {
+          var key = run.code + ":" + l[0].pi + ":" + l.length;
+          me.planAsk = me.planAsk || {};
+          if (!me.planAsk[key]) { var mid = l.slice(Math.floor(l.length * 0.3), Math.ceil(l.length * 0.7)); me.planAsk[key] = mid[Math.floor(Math.random() * mid.length)]; }
+          var q = me.planAsk[key], near = false, d;
+          for (d = -4; d <= 4; d++) if (saw({ pi: q.pi, v: q.v + d })) near = true;
+          if (me.planHead[run.code + ":" + plan.parts[q.pi].chapter]) near = true;
+          if (!near) { me.planNeed = plan.parts[q.pi].book + " " + plan.parts[q.pi].chapter + ":" + q.v; return; }
+        }
+        l.forEach(function (x) { full[x.pi + ":" + x.v] = 1; });
+      });
+      return full;
+    }
+    /* Bijna gelijke hoofdstukken (2 Koningen 19 en Jesaja 37, Markus 4 en Mattheüs 13): passen de woorden op de beelden beter bij de
+       tweeling, dan telt dit hoofdstuk niet. Lijst: scan/tweelingen.json. */
+    function chapterBigrams(ix, code, ch) {
+      var k = ix.ver.key + "|" + code + ":" + ch; me.bgc = me.bgc || {};
+      if (me.bgc[k]) return me.bgc[k];
+      var r = planVerses({ code: code, chapter: ch }, ix), out = {}, t = [], v;
+      if (r) { for (v = r.from; v <= r.to; v++) t.push(verseText({ version: ix.ver.key, code: code, chapter: ch, verseStart: v, verseEnd: v })); bigrams(t.join(" ")).forEach(function (x) { out[x] = 1; }); }
+      return (me.bgc[k] = out);
+    }
+    function twinVeto(p) {
+      var list = me.twins[p.code + ":" + p.chapter]; if (!list) return false;
+      return list.some(function (name) {
+        var o = name.split(":"), best = null;
+        loaded.forEach(function (ix) {
+          var own = chapterBigrams(ix, p.code, p.chapter), other = chapterBigrams(ix, o[0], +o[1]), P = 0, T = 0, x;
+          for (x in me.planBg) { if (own[x]) { if (!other[x]) P++; } else if (other[x]) T++; }
+          if (!best || P + T > best.P + best.T) best = { P: P, T: T };
+        });
+        return !!best && best.T >= 3 && best.T > best.P * 1.3;
+      });
+    }
+    function planOrder() {
+      var o = plan.parts.map(function (p, i) { return i; });
+      if (plan.free) o.sort(function (a, b) { return plan.pool.indexOf(plan.parts[a]) - plan.pool.indexOf(plan.parts[b]); });
+      return o;
+    }
+    function planTotals() {
+      var sv = loaded.filter(function (x) { return x.ver.key === "sv"; })[0] || loaded[0];
+      var veto = plan.parts.map(twinVeto);
+      var full = planSpans(sv);
+      return planOrder().map(function (pi) {
+        var p = plan.parts[pi], r = sv && planVerses(p, sv), seen = me.planSeen[pi] || {}, got = [], v;
+        if (!r) return { p: p, got: got, total: 0 };
+        if (veto[pi]) return { p: p, got: got, total: r.to - r.from + 1 };
+        var whole = me.planHead[p.code + ":" + p.chapter] === 2; /* hoofdstuk staat in zijn geheel op een bladzijde (kopregel 3-5: 4) */
+        for (v = r.from; v <= r.to; v++) if (whole || full[pi + ":" + v] || seen[v]) got.push(v);
+        return { p: p, got: got, total: r.to - r.from + 1 };
+      });
+    }
+    /* Kleine leesfouten herstellen: een onbekend woord dat op precies een woord uit de verzen van deze dag lijkt, telt als dat woord. */
+    function planRepair(text) {
+      if (!me.planVocab) {
+        me.planVocab = {};
+        planTexts().forEach(function (e) { e.g.forEach(function (g) { g.split(" ").forEach(function (w) { me.planVocab[w] = 1; }); }); });
+      }
+      var list = Object.keys(me.planVocab);
+      return tok(text).map(function (w) {
+        if (me.planVocab[w] || w.length < 5) return w;
+        var max = w.length >= 8 ? 2 : 1, hit = null, i;
+        for (i = 0; i < list.length; i++) if (list[i].length >= 4 && editLE(w, list[i], max)) { if (hit) return w; hit = list[i]; }
+        return hit || w;
+      }).join(" ");
+    }
+    function planAdd(text) {
+      me.planTexts.push(text);
+      bigrams(text).forEach(function (x) { me.planBg[x] = 1; });
+      if (plan.free && planDiscover(text)) {
+        me.planIdx = null; me.planVocab = null;
+        var g = 0; me.planTexts.forEach(function (t) { g += planMatch(t) || 0; }); return g;
+      }
+      return planMatch(text);
+    }
+    /* Welke nog open hoofdstukken staan er op dit beeld? Telt zeldzame woordparen (in hoogstens 3 hoofdstukken), vanaf 5 is het raak. */
+    function planDiscover(text) {
+      if (!me.planFind) {
+        var map = new Map();
+        loaded.forEach(function (ix) {
+          if (ix.ver.lang !== "nl" && !isEn()) return;
+          plan.pool.forEach(function (p, i) {
+            var r = planVerses(p, ix); if (!r) return;
+            var t = [], v;
+            for (v = r.from; v <= r.to; v++) t.push(verseText({ version: ix.ver.key, code: p.code, chapter: p.chapter, verseStart: v, verseEnd: v }));
+            bigrams(t.join(" ")).forEach(function (b) { var l = map.get(b); if (!l) map.set(b, [i]); else if (l[l.length - 1] !== i && l.length < 4 && l.indexOf(i) < 0) l.push(i); });
+          });
+        });
+        me.planFind = map;
+      }
+      var count = {}, done = {}, added = 0;
+      bigrams(text).forEach(function (b) { if (done[b]) return; done[b] = 1; var l = me.planFind.get(b); if (l && l.length <= 3) l.forEach(function (i) { count[i] = (count[i] || 0) + 1; }); });
+      Object.keys(count).forEach(function (i) {
+        var p = plan.pool[+i];
+        if (count[i] >= 5 && plan.parts.indexOf(p) < 0) { plan.parts.push(p); added++; }
+      });
+      return added;
+    }
+    /* De kopregel boven de bladzijde ("1 SAMUEL 1-2"): welke hoofdstukken erop staan, ook als de kleine tekst niet leesbaar is. */
+    function planHeads(text) {
+      var flat = function (t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }, lines = flat(text).split(/\n/);
+      plan.parts.forEach(function (p) {
+        var name = flat(p.book).replace(/[^a-z0-9 ]+/g, " ").trim().replace(/\s+/g, "\\s*");
+        var re = new RegExp("(?:^|[^a-z])" + name + "\\s+(\\d{1,3})(?:\\s*[-\u2013\u2014]\\s*(\\d{1,3}))?\\s*\\d{0,4}\\s*$");
+        lines.forEach(function (l) {
+          if (l.length > 34) return;
+          var m = re.exec(l.trim()); if (!m) return;
+          var a = +m[1], z = +(m[2] || m[1]), c;
+          if (z < a || z - a > 8) return;
+          for (c = a; c <= z; c++) me.planHead[p.code + ":" + c] = Math.max(me.planHead[p.code + ":" + c] || 1, c > a && c < z ? 2 : 1);
+        });
+      });
+    }
+    function planMatch(text) {
+      planHeads(text);
+      var has = {}; bigrams(planRepair(text)).forEach(function (x) { has[x] = 1; });
+      var gained = 0;
+      planTexts().forEach(function (e) {
+        var now = e.g.filter(function (x) { return has[x]; });
+        /* Per beeld minstens 3 woordparen uit hetzelfde vers, anders tellen losse veelvoorkomende woorden op. */
+        if (now.length < Math.min(3, e.g.length)) return;
+        var acc = me.planHit[e.id] || (me.planHit[e.id] = {});
+        now.forEach(function (x) { acc[x] = 1; });
+        if (Object.keys(acc).length >= Math.max(1, Math.ceil(e.g.length * 0.4))) {
+          var seen = me.planSeen[e.pi] || (me.planSeen[e.pi] = {});
+          if (!seen[e.v]) { seen[e.v] = 1; gained++; }
+        }
+      });
+      planPaint();
+      return gained;
+    }
+    function planPaint() {
+      var box = root.querySelector(".osc-plan"); if (!box) return;
+      var t = planTotals().filter(function (x) { return !plan.free || x.got.length; }), n = 0, all = 0;
+      box.querySelector("ul").innerHTML = t.map(function (x) {
+        var done = x.total && x.got.length === x.total; n += x.got.length; all += x.total;
+        return '<li class="' + (done ? "on" : x.got.length ? "half" : "") + '"><span class="osc-pn">' + esc(x.p.name) + '</span><span class="osc-pc">' + x.got.length + L(" van ", " of ") + x.total + '</span><span class="osc-pk">' + ICON.check + "</span></li>";
+      }).join("");
+      var need = box.querySelector(".osc-need"); need.hidden = !me.planNeed; need.textContent = me.planNeed ? L("Controle: laat ook de bladzijde met " + me.planNeed + " zien.", "Check: also show the page with " + me.planNeed + ".") : "";
+      box.querySelector(".osc-ph").textContent = n ? L(n + " van " + all + " verzen gezien", n + " of " + all + " verses seen") : plan.free ? L("Nog niets gezien", "Nothing seen yet") : L("Nog niets gezien van deze dag", "Nothing of this day seen yet");
+      var go = box.querySelector(".osc-plan-go"); go.disabled = !n; go.textContent = L("Afvinken", "Tick off");
+      box.hidden = false;
+    }
+    if (plan) {
+      root.querySelector(".osc-plan-go").onclick = function () {
+        var out = planTotals().filter(function (x) { return x.got.length; }).map(function (x) { return { code: x.p.code, chapter: x.p.chapter, name: x.p.book, verses: x.got }; });
+        close();
+        if (out.length && plan.apply) plan.apply(out);
+      };
+      loadAll().then(function () { if (!me.closed) planPaint(); });
+    }
 
     function status(t) { stEl.textContent = t; }
     function setH() { frame.style.setProperty("--osc-h", frame.clientHeight + "px"); }
@@ -1314,6 +1577,7 @@
       var scanText = String(text || "").split(/\r?\n/).filter(function (line) {
         return !/(?:level|niveau)\s*[:#-]?\s*\d{1,3}\b/i.test(line);
       }).join("\n");
+      if (me.plan) return loadAll().then(function () { if (me.closed) return null; return planAdd(scanText) ? { plan: true } : null; });
       return loadAll().then(function () {
         var all0 = decideMany(scanText, loaded, me.prefer);
         return (!all0.length && (manual || steady)) ? semantic(scanText).then(function (sr) { return sr || all0; }) : all0;
@@ -1355,7 +1619,7 @@
     /* Niets gevonden na het verkleinen: kleine tekst (een bronvermelding onder een quote) kan daarbij verloren gaan. Lees dan nog
        eens op volle grootte, in dezelfde polariteit, en zoek in beide teksten samen. */
     function retryFull(c, src, sw, sh, crop, maxSide, t1, manual, steady) {
-      if (me.closed) return null;
+      if (me.closed || (me.plan && !manual)) return null;
       /* Volle grootte in dezelfde polariteit (alleen als er verkleind was), daarna de omgekeerde polariteit (donkere kaart op een
          lichte pagina, of andersom): de eerste keuze is op het gemiddelde van het hele beeld gebaseerd. */
       var steps = [];
@@ -1401,7 +1665,7 @@
       /* Eerst een snelle blik: staat er uberhaupt tekst in beeld? Zo niet, dan blijft het rustig en lezen we niets. */
       var probe = prep(video, vw, vh, crop, 480), ts = textScore(probe.__dark, probe.width);
       W.__onkScan._ts = ts;
-      if (!ts.text) {
+      if (!ts.text && !(me.plan && ts.ink >= 0.012)) {
         me.busy = false; me.moves = 0; me.empty = (me.empty || 0) + 1;
         frame.classList.add("osc-wait");
         if (me.last) { me.last = null; me.stable = 0; me.multi = null; showResult(null); }
@@ -1411,8 +1675,8 @@
       me.empty = 0; frame.classList.remove("osc-wait");
       var s0 = sig(video, vw, vh, crop);
       /* Zelfde beeld als de vorige keer zonder resultaat: niet opnieuw lezen. */
-      if (me.noHit && sigDiff(me.noHit, s0) < 6) {
-        status(L("Geen vers herkend. Beweeg naar een andere plek.", "No verse recognised. Move to another spot."));
+      if (me.noHit && sigDiff(me.noHit, s0) < 6 && (!me.plan || Date.now() - me.noHitAt < 2500)) {
+        status(me.plan ? L("Blader naar de volgende bladzijde", "Turn to the next page") : L("Geen vers herkend. Beweeg naar een andere plek.", "No verse recognised. Move to another spot."));
         me.busy = false; schedule(600); return;
       }
       /* Eerst even kijken of de camera stilstaat: een bewogen beeld lezen kost tijd en levert niets op. */
@@ -1428,16 +1692,17 @@
     function run(s0) {
       status(L("Tekst lezen\u2026", "Reading text\u2026"));
       var t0 = Date.now(), vw = video.videoWidth, vh = video.videoHeight;
-      var c = prepAuto(video, vw, vh, cropFor(vw, vh), 1280);
+      var c = (me.plan ? planCanvas : prepAuto)(video, vw, vh, cropFor(vw, vh), me.plan ? 1600 : 1280);
       readCanvas(c).then(function (t) {
         W.__onkScan._ms = Date.now() - t0; W.__onkScan._pitch = c.__pitch;
         var steady = sigDiff(s0, sig(video, video.videoWidth, video.videoHeight, cropFor(video.videoWidth, video.videoHeight))) < 12;
-        return process(t, false, steady).then(function (r) { return r || retryFull(c, video, vw, vh, cropFor(vw, vh), 1280, t, false, steady); }).then(function (r) { me.noHit = r ? null : s0; return r; });
+        return process(t, false, steady).then(function (r) { return r || retryFull(c, video, vw, vh, cropFor(vw, vh), 1280, t, false, steady); }).then(function (r) { me.noHit = r ? null : s0; me.noHitAt = Date.now(); return r; });
       }).catch(function () {
         status(L("Scannen lukt niet. Kies een foto.", "Scanning failed. Choose a photo."));
       }).then(function () {
         me.busy = false;
-        if (!me.closed && !me.frozen) { status(me.multi && !multiEl.hidden ? L("Kies een vers om te openen", "Choose a verse to open") : isMulti(me.last) ? L("Kies hieronder een deel om te openen", "Choose a part below to open") : me.last ? L("Bijna zeker, even stilhouden\u2026", "Almost sure, hold still\u2026") : me.noHit ? L("Geen vers herkend. Beweeg naar een andere plek.", "No verse recognised. Move to another spot.") : L("Houd de tekst stil in het kader", "Hold the text still in the frame")); schedule(250); }
+        if (!me.closed && !me.frozen && me.plan) { status(L("Blader rustig door, ik lees mee", "Turn the pages slowly, I am reading along")); schedule(250); }
+        else if (!me.closed && !me.frozen) { status(me.multi && !multiEl.hidden ? L("Kies een vers om te openen", "Choose a verse to open") : isMulti(me.last) ? L("Kies hieronder een deel om te openen", "Choose a part below to open") : me.last ? L("Bijna zeker, even stilhouden\u2026", "Almost sure, hold still\u2026") : me.noHit ? L("Geen vers herkend. Beweeg naar een andere plek.", "No verse recognised. Move to another spot.") : L("Houd de tekst stil in het kader", "Hold the text still in the frame")); schedule(250); }
       });
     }
 
@@ -1449,10 +1714,11 @@
       else still.getContext("2d").drawImage(src, 0, 0);
       still.hidden = false; frame.classList.remove("osc-idle");
       retry.hidden = false; status(L("Foto lezen…", "Reading photo…"));
-      var c = prepAuto(src, sw, sh, crop, 1600);
+      var c = (me.plan ? planCanvas : prepAuto)(src, sw, sh, crop, 1600);
       me.langSwitched = false;
       var wait = function () { return me.busy ? new Promise(function (r) { setTimeout(r, 200); }).then(wait) : 0; };
-      Promise.resolve(wait()).then(function () { me.busy = true; return readCanvas(c); }).then(function (t) { return process(t, true, false).then(function (r) { return r || retryFull(c, src, sw, sh, crop, 1600, t, true, false); }); }).then(function (r) {
+      return Promise.resolve(wait()).then(function () { me.busy = true; return readCanvas(c); }).then(function (t) { return process(t, true, false).then(function (r) { return r || retryFull(c, src, sw, sh, crop, 1600, t, true, false); }); }).then(function (r) {
+        if (me.plan) { status(r ? L("Toegevoegd. Maak nog een foto of tik op afvinken.", "Added. Take another photo or tap tick off.") : L("Niets nieuws van deze dag gezien", "Nothing new of this day seen")); return; }
         status(me.multi && me.multi.length > 1 && !multiEl.hidden ? L("Kies een vers om te openen", "Choose a verse to open") : isMulti(r) ? L("Kies hieronder een deel om te openen", "Choose a part below to open") : r ? L("Gevonden", "Found") : L("Niets herkend", "Nothing recognised"));
         if (!r) showMsg(L("Geen vers herkend. Kom dichterbij, zorg voor licht en houd de tekst recht in beeld.", "No verse recognised. Move closer, add light and keep the text straight."));
       }).catch(function () {
@@ -1498,6 +1764,14 @@
       else if (me.frozen) resume();
       else $(".osc-take input").click();
     };
+    var planPhoto = function (f) {
+      return new Promise(function (done) {
+        var url = URL.createObjectURL(f), im = new Image();
+        im.onload = function () { URL.revokeObjectURL(url); Promise.resolve(single(im, im.naturalWidth, im.naturalHeight, null)).then(done, done); };
+        im.onerror = function () { URL.revokeObjectURL(url); done(); };
+        im.src = url;
+      });
+    };
     var processPhoto = function (f) {
       if (!f) return;
       var url = URL.createObjectURL(f), im = new Image();
@@ -1508,7 +1782,9 @@
 
     /* ---------- Elk bestand: foto, video (kort), pdf, tekst ---------- */
     function mergeInto(list, add) { add.forEach(function (r) { if (!list.some(function (x) { return near(x, r); })) list.push(r); }); }
+    function planDone() { me.frozen = true; clearTimeout(me.timer); retry.hidden = false; freezeCam(); planPaint(); status(L("Klaar met lezen. Tik op afvinken.", "Done reading. Tap tick off.")); }
     function finishMany(all, what) {
+      if (me.plan) return planDone();
       all = all.slice(0, 60);
       me.multi = null; me.last = all[0] || null;
       if (!all.length) { status(L("Niets herkend", "Nothing recognised")); showMsg(L("Geen verzen herkend in " + what + ".", "No verses recognised in " + what + ".")); return; }
@@ -1524,8 +1800,9 @@
     }
     /* Eén beeld (frame of pagina): lees het, zoek verzen; vindt het niets, lees dan nog eens op volle grootte. */
     function readOne(src, sw, sh, crop, maxSide) {
-      var c = prepAuto(src, sw, sh, crop, maxSide);
+      var c = (me.plan ? planCanvas : prepAuto)(src, sw, sh, crop, maxSide);
       return readCanvas(c).then(function (t) {
+        if (me.plan) { planAdd(t); return []; }
         var r = decideMany(t, loaded, me.prefer);
         if (r.length || !c.__scaled) return r;
         var c2 = prep(src, sw, sh, crop, maxSide, { invert: !!c.__inv });
@@ -1543,11 +1820,26 @@
         .then(function () { return Promise.all([waitIdle(), loadAll()]); })
         .then(function () {
           me.busy = true;
-          var d = isFinite(v.duration) && v.duration > 0 ? v.duration : 1, n = Math.min(30, Math.max(2, Math.ceil(d / (d > 20 ? 2 : 0.8)))), i = 0, lastSig = null;
+          var d = isFinite(v.duration) && v.duration > 0 ? v.duration : 1, n = me.plan ? Math.min(120, Math.max(4, Math.ceil(d / 0.8))) : Math.min(30, Math.max(2, Math.ceil(d / (d > 20 ? 2 : 0.8)))), i = 0, lastSig = null;
+          /* Leesplan: kijk in elk stukje van de video naar drie momenten en lees alleen het scherpste (scheelt de helft van de tijd). */
+          function sharpness() {
+            var w = 320, h = Math.max(1, Math.round(w * v.videoHeight / v.videoWidth)), c = document.createElement("canvas"); c.width = w; c.height = h;
+            var x = c.getContext("2d"); x.drawImage(v, 0, 0, w, h);
+            var p = x.getImageData(0, 0, w, h).data, sum = 0, yy, xx, o;
+            for (yy = 1; yy < h - 1; yy += 2) for (xx = 1; xx < w - 1; xx += 2) { o = (yy * w + xx) * 4; var l = 4 * p[o] - p[o - 4] - p[o + 4] - p[o - w * 4] - p[o + w * 4]; sum += l * l; }
+            return sum;
+          }
+          function sharpest(k) {
+            var best = 0, at = (k + 0.5) * d / n;
+            return [0.2, 0.5, 0.8].reduce(function (p, f) {
+              var t = Math.min(d - 0.05, (k + f) * d / n);
+              return p.then(function () { return seek(t); }).then(function () { var sc = sharpness(); if (sc > best) { best = sc; at = t; } });
+            }, Promise.resolve()).then(function () { return seek(at); });
+          }
           function step() {
             if (me.closed || i >= n) return null;
             var k = i++;
-            return seek(Math.min(d - 0.05, (k + 0.5) * d / n)).then(function () {
+            return (me.plan ? sharpest(k) : seek(Math.min(d - 0.05, (k + 0.5) * d / n))).then(function () {
               var vw = v.videoWidth, vh = v.videoHeight; if (!vw) return null;
               if (k === 0) showStill(v, vw, vh);
               var sg = sig(v, vw, vh, null);
@@ -1581,7 +1873,7 @@
             return doc.getPage(pn).then(function (page) {
               return page.getTextContent().then(function (tc) {
                 var txt = tc.items.map(function (it) { return it.str + (it.hasEOL ? "\n" : " "); }).join("");
-                if (tok(txt).length >= 5) { mergeInto(all, decideMany(txt, loaded, me.prefer)); return null; }
+                if (tok(txt).length >= 5) { if (me.plan) planAdd(txt); else mergeInto(all, decideMany(txt, loaded, me.prefer)); return null; }
                 if (ocrLeft-- <= 0) return null;   /* gescande pagina: lezen met OCR, hoogstens 8 pagina's */
                 var vp0 = page.getViewport({ scale: 1 }), sc = Math.min(2.5, 1600 / Math.max(vp0.width, vp0.height)), vp = page.getViewport({ scale: sc });
                 var cv = document.createElement("canvas"); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
@@ -1603,6 +1895,7 @@
       Promise.all([waitIdle(), loadAll(), f.text()]).then(function (a) {
         var t = String(a[2] || ""); if (/\.html?$/i.test(f.name) || /html/.test(f.type)) t = t.replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, "\n");
         t = t.replace(/\{\\[^}]*\}|\\[a-z]+-?\d* ?/gi, " ");   /* rtf-codes */
+        if (me.plan) { planAdd(t.slice(0, 400000)); return planDone(); }
         var r = decideMany(t.slice(0, 400000), loaded, me.prefer);
         finishMany(r, L("dit bestand", "this file"));
       }).catch(function () { showMsg(L("Dit bestand kan niet worden gelezen.", "This file cannot be read.")); });
@@ -1735,6 +2028,7 @@
       if (!f) return;
       var n = (f.name || "").toLowerCase(), t = f.type || "";
       if (t.indexOf("video/") === 0 || /\.(mp4|mov|m4v|webm|3gp)$/.test(n)) return processVideo(f);
+      if (me.plan && !(t.indexOf("image/") === 0 || t.indexOf("video/") === 0 || /\.(jpe?g|png|webp|heic|heif|mp4|mov|m4v|webm)$/.test(n))) { showMsg(L("Kies hier een video of foto van wat je las.", "Choose a video or photo of what you read.")); return; }
       if (t === "application/pdf" || /\.pdf$/.test(n)) return processPdf(f);
       if (t.indexOf("text/") === 0 || /\.(txt|md|html?|json|csv|rtf)$/.test(n)) return processText(f);
       if (t.indexOf("image/") === 0 || /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif|tiff?|svg)$/.test(n)) return processPhoto(f);
@@ -1743,7 +2037,7 @@
       return processAnyBinary(f);
     };
     root.addEventListener("dragover", function (e) { if (e.dataTransfer && e.dataTransfer.types && Array.prototype.indexOf.call(e.dataTransfer.types, "Files") >= 0) e.preventDefault(); });
-    root.addEventListener("drop", function (e) { var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) { e.preventDefault(); processFile(f); return; } var u = e.dataTransfer && (e.dataTransfer.getData("text/uri-list") || e.dataTransfer.getData("text/plain")); u = asUrl(String(u || "").split("\n")[0]); if (u) { e.preventDefault(); processLink(u); } });
+    root.addEventListener("drop", function (e) { if (me.plan) { e.preventDefault(); var fs = Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || []); fs.reduce(function (p, x) { return p.then(function () { return /^image\//.test(x.type) ? planPhoto(x) : processFile(x); }); }, Promise.resolve()); return; } var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) { e.preventDefault(); processFile(f); return; } var u = e.dataTransfer && (e.dataTransfer.getData("text/uri-list") || e.dataTransfer.getData("text/plain")); u = asUrl(String(u || "").split("\n")[0]); if (u) { e.preventDefault(); processLink(u); } });
     (function () {
       var row = $(".osc-linkbar"), inp = $(".osc-linkin"), go = $(".osc-linkgo");
       inp.oninput = function () { go.hidden = !inp.value.trim(); };
@@ -1755,8 +2049,9 @@
       };
     })();
     var onPhoto = function (e) {
-      var f = e.target.files && e.target.files[0]; e.target.value = "";
-      processFile(f);
+      var all = Array.prototype.slice.call(e.target.files || []); e.target.value = "";
+      if (me.plan && all.length > 1) { all.reduce(function (p, f) { return p.then(function () { return /^image\//.test(f.type) ? planPhoto(f) : processFile(f); }); }, Promise.resolve()); return; }
+      processFile(all[0]);
     };
     root.querySelectorAll(".osc-pick input").forEach(function (inp) { inp.onchange = onPhoto; });
     /* Plakken (Ctrl/Cmd+V): het plak-event komt bij het element met focus of bij de body, niet bij dit scherm. Daarom luisteren op het
@@ -1770,7 +2065,7 @@
       return false;
     }
     onPaste = function (e) {
-      if (me.closed) return;
+      if (me.closed || me.plan) return;
       var tg = e.target, tn = tg && tg.tagName;
       if (tn === "INPUT" || tn === "TEXTAREA" || (tg && tg.isContentEditable)) return;   /* in een invulveld gewoon plakken */
       me.pasted = Date.now();
@@ -1781,7 +2076,7 @@
     };
     /* Terugval: als het browser-event niet komt (focus in een iframe of een app-scherm), lees het klembord zelf. */
     onKey = function (e) {
-      if (me.closed || !(e.ctrlKey || e.metaKey) || String(e.key).toLowerCase() !== "v") return;
+      if (me.closed || me.plan || !(e.ctrlKey || e.metaKey) || String(e.key).toLowerCase() !== "v") return;
       var tn = e.target && e.target.tagName; if (tn === "INPUT" || tn === "TEXTAREA") return;
       var t0 = Date.now();
       setTimeout(function () {
@@ -1837,12 +2132,12 @@
       var camP = getStream();
       camP.then(function (stream) {
         if (me.closed) { keepCam(stream); return; }
-        me.camBusy = false; me.stream = stream; video.srcObject = stream; try { localStorage.setItem("onk-cam-ok", "1"); } catch (e) {}
+        me.camBusy = false; me.stream = stream; video.srcObject = stream; if (me.plan) { try { stream.getVideoTracks()[0].applyConstraints({ width: { ideal: 3840 }, height: { ideal: 2160 } }).catch(function () {}); } catch (e) {} } try { localStorage.setItem("onk-cam-ok", "1"); } catch (e) {}
         /* Scherpte en resolutie zo goed mogelijk (niet elk toestel kan dit; dan gebeurt er niets). */
         try {
           var tr = stream.getVideoTracks()[0], caps = tr && tr.getCapabilities ? tr.getCapabilities() : {};
           if (caps.focusMode && caps.focusMode.indexOf("continuous") >= 0) tr.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(function () {});
-          tr.applyConstraints({ width: { ideal: 1920 }, height: { ideal: 1080 } }).catch(function () {});
+          if (!me.plan) tr.applyConstraints({ width: { ideal: 1920 }, height: { ideal: 1080 } }).catch(function () {});
         } catch (e) {}
         var p = video.play(); p && p.catch && p.catch(function () {});
         frame.classList.remove("osc-idle");
@@ -1875,14 +2170,14 @@
     }
     if (importOnly) {
       frame.classList.add("osc-import-only");
-      $(".osc-eh").textContent = L("Kies een bestand of plak een afbeelding (Ctrl/Cmd+V).", "Choose a file or paste an image (Ctrl/Cmd+V).");
+      $(".osc-eh").textContent = me.plan ? "" : L("Kies een bestand of plak een afbeelding (Ctrl/Cmd+V).", "Choose a file or paste an image (Ctrl/Cmd+V).");
       $(".osc-eh").hidden = false;
-      status(L("Kies of plak een foto", "Choose or paste a photo"));
+      status(me.plan ? L("Kies een video of foto", "Choose a video or photo") : L("Kies of plak een foto", "Choose or paste a photo"));
     } else if (isIosStandalone() && !(W.__onkCamKeep && W.__onkCamKeep.stream) && !W.__onkCamP && !camAllowedBefore()) showPhotoFirst(); else startCamera();
     enginePromise.then(function () {
       if (me.closed) return;
       me.engineReady = true;
-      if (!me.camFailed) status(importOnly ? L("Kies of plak een foto", "Choose or paste a photo") : me.photoFirst ? L("Tik op de ronde knop voor een foto", "Tap the round button for a photo") : me.stream ? L("Richt de camera op tekst", "Point the camera at text") : L("Camera starten…", "Starting camera…"));
+      if (!me.camFailed) status(importOnly && me.plan ? L("Kies een video of foto", "Choose a video or photo") : importOnly ? L("Kies of plak een foto", "Choose or paste a photo") : me.photoFirst ? L("Tik op de ronde knop voor een foto", "Tap the round button for a photo") : me.stream ? L("Richt de camera op tekst", "Point the camera at text") : L("Camera starten…", "Starting camera…"));
       if (me.stream) schedule(200);
     }).catch(function () {
       status(L("Scanner laadt niet", "Scanner does not load"));

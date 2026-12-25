@@ -2020,7 +2020,7 @@ html .onk-acct .onk-as-card{padding:14px 14px}
 .onk-lp-head>.onk-lp-btn-2{display:none!important}
 .onk-lp-d-prog>div:nth-of-type(3){display:none!important}
 /*onk-leesplan-artifact-spacing*/
-.onk-lp-detail>button:first-child{display:none!important}
+/*onk-lp-terug-zichtbaar: de ← Terug-knop van de plan-pagina blijft op telefoon zichtbaar*/
 .onk-lp-detail>h2{margin:32px 0 12px!important;font-size:18px!important;font-weight:600!important}
 .onk-lp-d-prog{padding:16px 18px!important}
 /*onk-leesplan-voortgang-artifact*/
@@ -2239,7 +2239,7 @@ div.relative.z-10.flex:has(> .library-scroll) .library-scroll>button[aria-presse
 
 /* Als het zoekveld open is: verberg de hoofdstukbalk (Genesis 1), zodat het zoekveld
    die plaats overneemt zonder dat teksten door elkaar heen schijnen. */
-html.onk-search-open div.relative.z-10.flex:has(> .library-scroll) .library-scroll>div:first-child{opacity:0!important;pointer-events:none!important;visibility:hidden!important}
+/*onk-zoeken-niets-weg: de boekknop (bijv. Mattheüs 2) blijft in beeld als het zoekvenster open is (2026-12-25, gebruiker)*/
 
 /* Mobiel & tablet: pijl verbergen (alleen voor computer/muis), suggesties netjes binnen beeld */
 @media (max-width:1023px){
@@ -4407,3 +4407,87 @@ html.onk-post nav.onk-tabbar>button.onk-tab:nth-of-type(4) .onk-tab-badge{displa
 /*onk-deelkaart*/.onk-lpd-kaart{margin-left:auto;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(29,43,51,.15);background:var(--surface,#fff);color:var(--terracotta,#29546C);font:600 14px/1 Inter,system-ui,sans-serif;text-decoration:none;white-space:nowrap;flex:none}.onk-lpd-kaart:hover{background:var(--paper-deep,#eaeef0)}.onk-lpd-kaart.is-dicht{color:var(--ink-muted,#9aa7af);cursor:default}.onk-lpd-kaart.is-dicht:hover{background:var(--surface,#fff)}.onk-lpd-kop{flex-wrap:wrap}
 
 /*onk-reis-knop*/.onk-lpd-kaart+.onk-lpd-reis{margin-left:0}.onk-lpd-reis:only-of-type{margin-left:auto}
+
+/*onk-lp-terug-boven (2026-12-24): op de computer stond ← Terug onderaan de pagina (grid); nu altijd boven, over de volle breedte*/
+@media (min-width:900px){.onk-lp-detail>button:first-child{grid-column:1/-1!important;grid-row:1!important;justify-self:start}}
+
+/*onk-plan-scan*/.onk-lpd-scan{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:10px 0 4px;border-radius:999px;border:1px solid rgba(29,43,51,.15);background:var(--surface,#fff);color:var(--terracotta,#29546C);font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}.onk-lpd-scan:hover{background:var(--paper-deep,#eaeef0)}@media (min-width:900px){.onk-lpd-scan{width:auto;display:inline-flex;padding:0 18px}}
+
+/*onk-zoek-palet*/
+.onk-pal-x,.onk-pal-foot{display:none}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal-up{z-index:2147482000!important;transform:none!important;filter:none!important;animation:none!important;will-change:auto!important;contain:none!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal{position:fixed!important;top:var(--onk-pal-y,12px)!important;bottom:auto!important;left:var(--onk-pal-x,10px)!important;right:auto!important;transform:none!important;width:var(--onk-pal-w,calc(100vw - 20px))!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:0!important;order:0!important;overflow:hidden!important;box-sizing:border-box;background:#fff!important;color:#1d2b33!important;border:0!important;border-radius:20px!important;box-shadow:0 0 0 200vmax rgba(29,43,51,.45),0 24px 60px rgba(0,0,0,.25)!important;z-index:2147483000!important;cursor:default;text-align:left}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal>input,html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal>div:has(>input){flex:0 0 60px!important;width:100%!important;height:60px!important;box-sizing:border-box}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal>input,html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal>div>input{height:60px!important;padding:0 112px 0 50px!important;border:2px solid #29546C!important;border-radius:20px 20px 0 0!important;background:#fff!important;color:#1d2b33!important;-webkit-text-fill-color:#1d2b33;caret-color:#29546C;box-shadow:none!important;outline:0!important;font:500 16px/1.3 Inter,system-ui,sans-serif!important;text-overflow:ellipsis}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal>input::placeholder,html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal>div>input::placeholder{color:#6b7a83!important;-webkit-text-fill-color:#6b7a83;opacity:1}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal>svg,html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal>div:has(>input)>svg{display:block!important;position:absolute!important;left:18px!important;top:20px!important;width:20px!important;height:20px!important;transform:none!important;color:#6b7a83!important;stroke:#6b7a83!important;opacity:1!important;pointer-events:none;z-index:2}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal>div:has(>input){display:contents!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal>button{display:none!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal>.onk-pal-x{display:flex;align-items:center;gap:6px;position:absolute;top:10px;right:10px;height:40px;padding:0 10px;border-radius:10px;background:#fff;color:#6b7a83!important;font:500 14px Inter,system-ui,sans-serif;cursor:pointer;z-index:3}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal>.onk-pal-x:hover{background:#eaeef0}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal>.onk-pal-x :is(span,svg){color:#6b7a83!important;stroke:currentColor!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal>.onk-pal-x svg{fill:none}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal .onk-sugg:not([hidden]):not(:empty){display:flex!important;flex-direction:column!important;position:static!important;flex:1 1 auto!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:8px 0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;overflow-y:auto!important;overscroll-behavior:contain;box-sizing:border-box}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal .onk-sugg>*{flex-shrink:0}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal>.onk-pal-foot{display:flex;flex:0 0 auto;flex-wrap:wrap;gap:8px 20px;padding:10px 18px;border-top:1px solid #d2d9dd;background:#fff;font:500 13px Inter,system-ui,sans-serif;color:#6b7a83!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal-foot span{display:inline-flex;align-items:center;gap:6px;color:#6b7a83!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal-foot kbd{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 6px;border:1px solid #d2d9dd;border-radius:6px;background:#fff;font:600 12px Inter,system-ui,sans-serif;color:#1d2b33}
+@media (pointer:coarse){html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal>.onk-pal-foot{display:none}}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal .onk-sugg :is(.onk-pop-kop,.onk-sg-kop){padding:12px 20px 6px;font-size:12px!important;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#6b7a83!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal .onk-sugg .onk-sg-kop b{font-weight:700;color:#6b7a83}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal .onk-sugg :is(.onk-s,.onk-vr,.onk-on,.onk-all){width:100%;box-sizing:border-box;margin:0!important;border:0!important;border-radius:0!important;background:transparent;text-align:left;text-decoration:none}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal .onk-sugg .onk-s{display:flex;align-items:center;gap:14px;padding:11px 20px!important;font-size:16px;font-weight:500}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal .onk-sugg .onk-s .ic{width:24px;height:24px;border-radius:0;background:none}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal .onk-sugg .onk-s .ic svg{width:18px;height:18px;color:#6b7a83!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal .onk-sugg .onk-all{display:flex;justify-content:flex-start;gap:14px;height:auto!important;min-height:48px;padding:11px 23px!important;font-size:15px;font-weight:600;color:#29546C!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal .onk-sugg .onk-all :is(span,svg){color:#29546C!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal .onk-sugg .onk-vr{display:block;padding:11px 20px!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal .onk-sugg .onk-on{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:11px 20px!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal .onk-sugg .onk-on span{color:#1d2b33!important;font-weight:500}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal .onk-sugg .onk-on small{color:#6b7a83!important;font-size:13px}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal .onk-sugg .onk-tabs:not([hidden]){margin:0;padding:2px 14px 8px!important;border-bottom:1px solid #eef1f3}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal .onk-sugg .onk-hfst{padding:6px 16px 10px}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal .onk-sugg .onk-hfall{margin-left:16px;margin-right:16px}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal .onk-sugg :is(.onk-s,.onk-vr,.onk-on,.onk-all):hover,html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal .onk-sugg :is(.onk-s,.onk-vr,.onk-on,.onk-all,.onk-hf,.onk-hfall,button:not(.onk-tab):not(.onk-wis),a).onk-kies{background:#eaeef0!important}
+
+/*onk-intro-kiezer*/.onk-pk-kop{display:flex;align-items:center;justify-content:space-between;gap:8px}.onk-pk-kop .onk-pk-h{min-width:0;flex:1}.onk-pk-line{display:flex;align-items:center;gap:2px}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal .onk-search-go{display:none!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal{height:var(--onk-pal-hh,80vh)!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal>.onk-pal-foot{margin-top:auto}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-pal>input{border-radius:20px 20px 0 0!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-home-top .onk-pal.relative.w-full>input[placeholder]{border-radius:20px 20px 0 0!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .onk-pal>input[placeholder],html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .onk-pal>div>input[placeholder]{height:60px!important;min-height:0!important;max-height:60px!important;padding:0 112px 0 50px!important;border-radius:20px 20px 0 0!important;font-size:16px!important;line-height:1.3!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .onk-pal>input::-webkit-search-cancel-button,html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .onk-pal>div>input::-webkit-search-cancel-button{width:20px!important;height:20px!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .onk-pal-spook>svg{display:block}
+
+/*onk-zoek-palet-hoeken: vorm en thema van het loginvenster (2026-12-25)*/
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) .onk-pal{border-radius:24px!important;padding:12px!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) .onk-pal>input[placeholder],html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) .onk-pal>div>input[placeholder]{height:56px!important;min-height:56px!important;max-height:56px!important;flex:0 0 56px!important;border:1.5px solid #d2d9dd!important;border-radius:16px!important;padding:0 128px 0 48px!important;transition:border-color .15s}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) .onk-pal>input[placeholder]:focus,html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) .onk-pal>div>input[placeholder]:focus{border-color:#29546C!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) .onk-pal>svg,html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) .onk-pal>div:has(>input)>svg{left:30px!important;top:30px!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) .onk-pal>.onk-pal-x{top:20px!important;right:20px!important;height:40px;border-radius:12px;background:#eaeef0;padding:0 12px}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) .onk-pal>.onk-pal-x:hover{background:#dfe5e8}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) .onk-pal .onk-sugg:not([hidden]):not(:empty){padding:8px 0!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) .onk-pal .onk-sugg :is(.onk-s,.onk-vr,.onk-on){border-radius:14px!important;padding-left:14px!important;padding-right:14px!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) .onk-pal .onk-sugg :is(.onk-pop-kop,.onk-sg-kop){padding-left:14px!important;padding-right:6px!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) .onk-pal .onk-sugg .onk-all{justify-content:center;min-height:52px;margin:0 0 8px!important;border-radius:16px!important;background:#29546C!important;box-shadow:0 8px 20px rgba(41,84,108,.22)}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) .onk-pal .onk-sugg .onk-all,html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) .onk-pal .onk-sugg .onk-all :is(span,svg){color:#fff!important;-webkit-text-fill-color:#fff}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) .onk-pal .onk-sugg .onk-all:hover,html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) .onk-pal .onk-sugg .onk-all.onk-kies{background:#2c4757!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) .onk-pal .onk-sugg .onk-tab{border-radius:16px!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) .onk-pal .onk-sugg .onk-tabs:not([hidden]){padding:2px 0 8px!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) .onk-pal .onk-sugg :is(.onk-hf,.onk-hfall){border-radius:14px}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) .onk-pal>.onk-pal-foot{margin:auto -12px -12px;padding:12px 24px}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) .onk-pal .onk-pal-foot kbd{border-radius:8px}
+@media (max-width:479px){html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) .onk-pal>input[placeholder],html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j) .onk-pal>div>input[placeholder]{padding:0 106px 0 46px!important}}
+
+/*onk-lege-zoeklijst-weg: een verborgen of lege suggestielijst werd als los wit balkje boven het zoekvenster getekend (2026-12-25)*/html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-sugg[hidden],html:not(#a):not(#b):not(#c):not(#d):not(#e) .onk-sugg:empty{display:none!important}
+
+/*onk-titelbalk-in-de-pagina (2026-12-25, gebruiker: "mooier, als deel van de page"): de tijdlijntitel in de tekst is een vlakke witte balk over de tekstbreedte met de bol links en een pijltje rechts.*/
+html .otl-mkw .otl-mk{display:flex;width:100%;box-sizing:border-box;align-items:center;gap:12px;margin:18px 0 10px;padding:12px 16px;border-radius:12px;box-shadow:none;border:1px solid rgba(29,43,51,.08);font-family:'DM Sans',Inter,system-ui,sans-serif;font-size:15px;line-height:1.35;font-weight:600;letter-spacing:0}
+html .otl-mkw .otl-mk::after{content:"";flex:none;margin-left:auto;width:7px;height:7px;border:solid #9aa7af;border-width:2px 2px 0 0;transform:rotate(45deg)}
+html .otl-mkw .otl-mk:disabled::after{display:none}
+
+/*onk-versielabel-mooi (2026-12-25, gebruiker: SV (of KJV in het Engels) blijft, maar mooier)*/html h1>span.ml-auto span.rounded-full.border.font-semibold{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:26px;padding:0 12px;border:0;border-radius:8px;background:#e3eaee;color:#29546C;font:700 12px/1 'DM Sans',Inter,system-ui,sans-serif;letter-spacing:.08em}html.onk-dark h1>span.ml-auto span.rounded-full.border.font-semibold{background:rgba(255,255,255,.12);color:#dbe6ec}
+
+/*onk-logo-een-rij (2026-12-25, gebruiker: logo op telefoon): logo en knoppen altijd op een rij, ook op smalle schermen; het logo krimpt mee*/@media (max-width:479px){html #root div:has(> .bible-logo-spacer):has(> button.bible-logo-left){flex-wrap:nowrap}html #root div:has(> button.bible-logo-left) > .bible-logo-spacer{flex:1 1 0!important;width:auto!important;min-width:0}}
+@media (max-width:339px){html #root div:has(> button.bible-logo-left) > .ml-auto{transform:scale(.86);transform-origin:right center}}

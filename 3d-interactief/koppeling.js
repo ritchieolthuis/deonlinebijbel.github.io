@@ -3,7 +3,7 @@
  * 2. window.__onkPlek: the place picker and the link of a place, used by posts, replies (community-nieuw.js) and reading groups (bible.js). */
 (function () {
   if (window.__onkKaart) return; window.__onkKaart = 1;
-  var fs = document.createElement("script"); fs.async = true; fs.src = "/3d-interactief/favorieten.js?v=378b432599"; document.head.appendChild(fs);   // favourites per account
+  var fs = document.createElement("script"); fs.async = true; fs.src = "/3d-interactief/favorieten.js?v=7357e7b2cb"; document.head.appendChild(fs);   // favourites per account
   var en = function () { return (window.__onkLocale || document.documentElement.lang || "nl").toLowerCase().indexOf("en") === 0; };
   var T = function (n, e) { return en() ? e : n; };
   var PIN = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>';
@@ -40,7 +40,7 @@
   var PL = null;
   function plek(k) {
     if (PL) return !!PL[k];
-    data().then(function (D) { if (PL) return; var m = {}; D.events.forEach(function (e) { if (e[11] < 0 && e[7].length) { var c = D.books[e[0]][0] + "." + e[2]; m[c + "." + e[3]] = 1; m[c + ".*"] = 1; } }); PL = m; }, function () {});
+    data().then(function (D) { if (PL) return; var m = {}; D.events.forEach(function (e) { if (e[11] < 0 && e[7].length) { var c = D.books[e[0]][0] + "." + e[2]; m[c + "." + e[3]] = 1; m[c + ".*"] = 1; } }); PL = m; tick(); }, function () {});
     return false;
   }
   function tick() {
@@ -72,6 +72,13 @@
     });
   }
   setInterval(tick, 350);
+  /* The pins come in with the panel itself, not a moment later: run as soon as the panel changes, with the data already there. */
+  var bezig = false;
+  new MutationObserver(function () {
+    if (bezig || !document.querySelector(".otl-panel, #oev-det")) return;
+    bezig = true; queueMicrotask(function () { bezig = false; tick(); });
+  }).observe(document.documentElement, { childList: true, subtree: true });
+  if (localStorage.getItem("onk-tl-on") === "1") plek("");
   /* "Ontdek de Bijbel": the chooser with the four views, on the page you are on */
   function ontdek() {
     var bg = document.querySelector(".onk-more-bg"); if (bg) bg.click();

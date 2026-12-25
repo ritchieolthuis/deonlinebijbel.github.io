@@ -1,7 +1,7 @@
 /* De Bijbel op de kaart: every event of the site's own timeline on a 3D globe or a flat map.
  * Data: data/kaart.json (built by bron/bouw.py). Library: MapLibre GL (vendor/, BSD). Map tiles: OpenFreeMap (free, no key). */
 import * as ml from './vendor/maplibre-gl.mjs';
-import { plekIn, persIn } from './plaatsnaam.js?v=378b432599';
+import { plekIn, persIn } from './plaatsnaam.js?v=7357e7b2cb';
 ml.setWorkerUrl(new URL('./vendor/maplibre-gl-worker.mjs', import.meta.url).href);
 
 /* ---------- language, storage, helpers ---------- */
@@ -85,7 +85,7 @@ function style() {
     version: 8, projection: { type: set.flat ? 'mercator' : 'globe' }, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
     sky: { 'atmosphere-blend': 0 },
     sources: {
-      land: { type: 'geojson', data: new URL('data/land.json?v=378b432599', location.href).href },
+      land: { type: 'geojson', data: new URL('data/land.json?v=7357e7b2cb', location.href).href },
       ne: { type: 'raster', tiles: ['https://tiles.openfreemap.org/natural_earth/ne2sr/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 6 },
       v: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
       dem: { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 12, attribution: 'Terrain Tiles' },
@@ -647,7 +647,7 @@ const STAM = {"Adam en Eva": "Adam", "Kaïn en Abel": "Kain", "Henoch": "Henoch"
 /* the family tree: of the open person or tribe, else as it was left; never of an event or a place (user, 2026-12-22) */
 async function stam() {
   let n = null; if (view.d === 'm') n = STAM[M[view.i][0]]; else if (view.d === 'l') n = LV.n[view.i][2]; else if (view.d === 'g') n = LV.n[LV.t[view.i][2]][2];
-  const o = () => window.__onkStam.open(n && n.length ? n : null); if (window.__onkStam) return o(); const s = document.createElement('script'); s.src = new URL('../boektijdlijn/stamboom.js?v=c305187e2c', location.href).href; s.onload = o; document.head.append(s);
+  const o = () => window.__onkStam.open(n && n.length ? n : null); if (window.__onkStam) return o(); const s = document.createElement('script'); s.src = new URL('../boektijdlijn/stamboom.js?v=4e9dad5134', location.href).href; s.onload = o; document.head.append(s);
 }
 /* the family tree was open when the page was refreshed: open it again, as it was */
 function stamTerug() { try { const o = sessionStorage.getItem('onk-stam-open'); if (!o) return; if ((performance.getEntriesByType('navigation')[0] || {}).type !== 'reload') return sessionStorage.removeItem('onk-stam-open'); const v = view; view = {}; stam(); view = v; } catch { } }
@@ -755,4 +755,4 @@ addEventListener('hashchange', () => ready && fromHash());
 addEventListener('onk-favs', () => { if (ready && view.tab === 'f' && !view.d && !$('#paneel').hidden) panel(); });   // favorieten.js: a change made on another device
 
 document.body.classList.toggle('vlak', set.flat); night(); texts();
-Promise.all([load('data/kaart.json?v=378b432599'), load('data/leven.json?v=378b432599').catch(() => null)]).then(([d, l]) => { D = d; LV = l; prep(); pins(); bar(); day(); stamTerug(); try { start(); } catch (e) { console.error(e); $('#laden p').textContent = T('Deze browser ondersteunt de kaart niet. WebGL is vereist.', 'This browser does not support the map. WebGL is required.'); } }).catch(e => { console.error(e); $('#laden p').textContent = T('De kaart is tijdelijk niet beschikbaar.', 'The map is temporarily unavailable.'); });
+Promise.all([load('data/kaart.json?v=7357e7b2cb'), load('data/leven.json?v=7357e7b2cb').catch(() => null)]).then(([d, l]) => { D = d; LV = l; prep(); pins(); bar(); day(); stamTerug(); try { start(); } catch (e) { console.error(e); $('#laden p').textContent = T('Deze browser ondersteunt de kaart niet. WebGL is vereist.', 'This browser does not support the map. WebGL is required.'); } }).catch(e => { console.error(e); $('#laden p').textContent = T('De kaart is tijdelijk niet beschikbaar.', 'The map is temporarily unavailable.'); });
